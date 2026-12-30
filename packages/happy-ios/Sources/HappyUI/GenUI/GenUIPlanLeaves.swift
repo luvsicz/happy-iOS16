@@ -143,9 +143,9 @@ final class GenUITextElement: GenUIElement {
     }
 
     override func baseline(_ width: CGFloat) -> CGFloat {
-        let style = environment.map { style.scaled($0.scale) } ?? style
-        guard let line = style.lineHeight else { return ceil(font.ascender) }
-        return line - abs(font.descender) - (line - font.lineHeight) / 4
+        let lineHeight = environment.map { style.scaled($0.scale).lineHeight } ?? style.lineHeight
+        guard let lineHeight else { return ceil(font.ascender) }
+        return lineHeight - abs(font.descender) - (lineHeight - font.lineHeight) / 4
     }
 
     private lazy var widestWord: CGFloat = {

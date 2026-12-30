@@ -1113,11 +1113,12 @@ final class SidebarList: UIView {
         Haptics.play(.drop)
         if let move { onReorder?(move) }
         let target = self.view(for: carry.rowId).map { $0.convert($0.box, to: self) } ?? carry.box
+        let liftedRows = carry.lifted
         settle(carry, at: target) { [weak self] in
             guard let self else { return }
             // What home sent meanwhile, with the move laid over it until home
             // has it too; else the rows as they were, the row put back.
-            let base = heldRows ?? carry.lifted
+            let base = heldRows ?? liftedRows
             heldRows = nil
             rows = move.map { SidebarReorder.moved(base, $0) } ?? base
             update()
