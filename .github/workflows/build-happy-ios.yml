@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build unsigned iOS app
+    name: Build iOS app for TrollStore
     runs-on: macos-26
     timeout-minutes: 120
     steps:
@@ -29,6 +29,22 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+
+      - name: Select install variant
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VARIANT: ${{ inputs.install_variant }}
+        run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            variant="$INPUT_VARIANT"
+          else
+            variant=production
+          fi
+          case "$variant" in
+            production|development) ;;
+            *) echo "Unknown install variant: $variant" >&2; exit 2 ;;
+          esac
+          echo "BUILD_VARIANT=$variant" >> "$GITHUB_ENV"
 
       - name: Show Xcode version
         run: xcodebuild -version
@@ -92,7 +108,6 @@ jobs:
       - name: Build for iOS devices
         working-directory: packages/happy-ios
         env:
-          BUILD_VARIANT: ${{ inputs.install_variant }}
           DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
           HAPPY_RELEASE_WITHOUT_CALL_AGENT: '1'
         run: |
@@ -117,7 +132,6 @@ jobs:
       - name: Inspect every embedded arm64 Mach-O binary
         working-directory: packages/happy-ios
         env:
-          BUILD_VARIANT: ${{ inputs.install_variant }}
           DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
         run: |
           case "$BUILD_VARIANT" in
@@ -148,10 +162,48 @@ jobs:
           rg -Fq "$binary iOS 16.0" "$RUNNER_TEMP/happy-macho-minimums.txt"
           cat "$RUNNER_TEMP/happy-macho-minimums.txt" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Package the unsigned IPA
+      - name: Ad-hoc sign with TrollStore and Keychain entitlements
         working-directory: packages/happy-ios
         env:
-          BUILD_VARIANT: ${{ inputs.install_variant }}
+          DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
+        run: |
+          case "$BUILD_VARIANT" in
+            production) configuration=Release; source_entitlements=App/Happy-Production.entitlements; keychain_group=466DQWDR8C.com.ex3ndr.happy ;;
+            development) configuration=Debug; source_entitlements=App/Happy.entitlements; keychain_group=466DQWDR8C.com.slopus.happy.dev ;;
+            *) echo "Unknown install variant: $BUILD_VARIANT" >&2; exit 2 ;;
+          esac
+          app="$DERIVED_DATA/Build/Products/${configuration}-iphoneos/Happy.app"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          case "$keychain_group" in
+            *"$bundle_id") ;;
+            *) echo "Unexpected bundle identifier: $bundle_id" >&2; exit 1 ;;
+          esac
+          entitlements="$RUNNER_TEMP/happy-trollstore-entitlements.plist"
+          python3 - "$source_entitlements" "$entitlements" "$keychain_group" <<'PY'
+          import plistlib, sys
+          source, destination, keychain_group = sys.argv[1:]
+          with open(source, 'rb') as file:
+              entitlements = plistlib.load(file)
+          entitlements['application-identifier'] = keychain_group
+          entitlements['com.apple.developer.team-identifier'] = '466DQWDR8C'
+          entitlements['keychain-access-groups'] = [keychain_group, 'com.apple.token']
+          with open(destination, 'wb') as file:
+              plistlib.dump(entitlements, file, fmt=plistlib.FMT_XML, sort_keys=True)
+          PY
+          while IFS= read -r -d '' nested; do
+            codesign --force --sign - --timestamp=none "$nested"
+          done < <(find "$app" -depth -type d -name '*.framework' -print0)
+          codesign --force --sign - --timestamp=none --entitlements "$entitlements" "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements :- "$app" > "$RUNNER_TEMP/happy-signed-entitlements.plist" 2>/dev/null
+          plutil -lint "$RUNNER_TEMP/happy-signed-entitlements.plist"
+          /usr/libexec/PlistBuddy -c 'Print :application-identifier' "$RUNNER_TEMP/happy-signed-entitlements.plist" | rg -Fxq "$keychain_group"
+          /usr/libexec/PlistBuddy -c 'Print :keychain-access-groups:0' "$RUNNER_TEMP/happy-signed-entitlements.plist" | rg -Fxq "$keychain_group"
+          echo "Ad-hoc signature preserves $keychain_group for TrollStore in-place upgrades." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package the TrollStore IPA
+        working-directory: packages/happy-ios
+        env:
           DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
           OUT_DIR: ${{ runner.temp }}/happy-ios-artifact
         run: |
@@ -169,10 +221,10 @@ jobs:
 
           mkdir -p "$OUT_DIR/Payload"
           ditto "$app" "$OUT_DIR/Payload/Happy.app"
-          ditto -c -k --sequesterRsrc --keepParent "$OUT_DIR/Payload" "$OUT_DIR/Happy-iOS16-unsigned.ipa"
-          unzip -tq "$OUT_DIR/Happy-iOS16-unsigned.ipa"
-          shasum -a 256 "$OUT_DIR/Happy-iOS16-unsigned.ipa" | tee "$OUT_DIR/Happy-iOS16-unsigned.ipa.sha256"
-          echo "Built $bundle_id for iOS $minimum_ios. This IPA is unsigned; install it with TrollStore." >> "$GITHUB_STEP_SUMMARY"
+          ditto -c -k --sequesterRsrc --keepParent "$OUT_DIR/Payload" "$OUT_DIR/Happy-iOS16-TrollStore.ipa"
+          unzip -tq "$OUT_DIR/Happy-iOS16-TrollStore.ipa"
+          shasum -a 256 "$OUT_DIR/Happy-iOS16-TrollStore.ipa" | tee "$OUT_DIR/Happy-iOS16-TrollStore.ipa.sha256"
+          echo "Built $bundle_id for iOS $minimum_ios with a TrollStore-compatible ad-hoc signature. Install it with TrollStore." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

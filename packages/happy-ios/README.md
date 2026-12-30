@@ -14,10 +14,11 @@ On the GitHub fork's default branch, open **Actions → Build Happy iOS
 (TrollStore) → Run workflow** and choose `production` to keep Happy's App Store
 bundle ID, or `development` for a separate development install. GitHub enables
 this manual trigger when the workflow is on the default branch. The run builds
-an unsigned arm64 IPA, checks the minimum OS versions of its embedded Mach-O
-binaries and uploads `Happy-iOS16-unsigned.ipa` as a seven-day artifact.
-Download it from the completed run's Artifacts section and install it with
-TrollStore.
+an arm64 IPA for iOS 16, checks the minimum OS versions of its embedded Mach-O
+binaries, ad-hoc signs it with the existing production team identity and the
+matching Keychain access group, and uploads `Happy-iOS16-TrollStore.ipa` as a
+seven-day artifact. Download the artifact from the completed run's Artifacts
+section and install it with TrollStore.
 
 ```sh
 swift test --build-system native   # Linux or macOS: crypto, wire, store, sync, layout
