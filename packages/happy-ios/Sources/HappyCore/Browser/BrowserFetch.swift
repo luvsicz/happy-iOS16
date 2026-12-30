@@ -94,9 +94,6 @@ public actor BrowserFetcher {
                     kCFNetworkProxiesHTTPEnable as String: 1,
                     kCFNetworkProxiesHTTPProxy as String: "127.0.0.1",
                     kCFNetworkProxiesHTTPPort as String: port,
-                    kCFNetworkProxiesHTTPSEnable as String: 1,
-                    kCFNetworkProxiesHTTPSProxy as String: "127.0.0.1",
-                    kCFNetworkProxiesHTTPSPort as String: port,
                 ]
             }
             configuration.urlCache = nil
