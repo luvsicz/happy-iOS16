@@ -213,6 +213,22 @@ index a10b94b..a406e4f 100644
 @@ -2 +2 @@ import Foundation
 -import Synchronization
 +import UltraSynchronization
+diff --git a/Sources/UltraList/UIKit/AnimationController.swift b/Sources/UltraList/UIKit/AnimationController.swift
+--- a/Sources/UltraList/UIKit/AnimationController.swift
++++ b/Sources/UltraList/UIKit/AnimationController.swift
+@@ -419 +419,3 @@ final class AnimationController {
+-            if curve == .keyboardSpring { spring.timingFunction = CAMediaTimingFunction(name: .linear); spring.allowsOverdamping = false }
++            if curve == .keyboardSpring {
++                spring.timingFunction = CAMediaTimingFunction(name: .linear)
++                if #available(iOS 17.0, *) { spring.allowsOverdamping = false }
++            }
+diff --git a/Sources/UltraList/UIKit/KeyboardDismissalAnimation.swift b/Sources/UltraList/UIKit/KeyboardDismissalAnimation.swift
+--- a/Sources/UltraList/UIKit/KeyboardDismissalAnimation.swift
++++ b/Sources/UltraList/UIKit/KeyboardDismissalAnimation.swift
+@@ -15 +15 @@ enum KeyboardDismissalAnimation {
+-            spring.initialVelocity = 0; spring.allowsOverdamping = false
++            spring.initialVelocity = 0
++            if #available(iOS 17.0, *) { spring.allowsOverdamping = false }
 diff --git a/Sources/UltraList/UIKit/NodeRow.swift b/Sources/UltraList/UIKit/NodeRow.swift
 index 8c30dee..ee5acad 100644
 --- a/Sources/UltraList/UIKit/NodeRow.swift
