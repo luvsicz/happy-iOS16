@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The composer's "+" menu, Telegram's attachment menu ported to UIKit
 /// (`AttachmentController`, `AttachmentContainer`, `AttachmentPanel`,
@@ -114,10 +115,8 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
     /// The "+" as it is drawn, so the morph starts and ends on its exact pixels.
     private let morphGlyph = UIImageView()
     private let edge = AttachMenuTopEdge()
-    private static func closeEffect() -> UIGlassEffect {
-        let effect = UIGlassEffect(style: .regular)
-        effect.isInteractive = true
-        return effect
+    private static func closeEffect() -> UIVisualEffect {
+        CompatibleVisualEffect.glass(isInteractive: true)
     }
     private let closeGlass = UIVisualEffectView(effect: AttachSheetViewController.closeEffect())
     private let closeButton = UIButton(type: .custom)
@@ -265,9 +264,9 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         closeButton.accessibilityLabel = Strings.close
         closeButton.accessibilityIdentifier = "attach-close"
         closeButton.addAction(UIAction { [weak self] _ in self?.requestClose() }, for: .touchUpInside)
-        closeGlass.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: closeGlass)
         closeGlass.contentView.addSubview(closeButton)
-        countGlass.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: countGlass)
         countIcon.tintColor = UIColor(Palette.attachMenuControl)
         countIcon.contentMode = .center
         countLabel.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)
@@ -307,7 +306,7 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         picking.sheet = self
         if !single { grid.addGestureRecognizer(picking) }
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.view.setNeedsLayout()
         }
         library.onChange = { [weak self] in self?.feed.changed() }
@@ -439,7 +438,7 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         clip.bounds = CGRect(origin: .zero, size: placement.clip.size)
         clip.center = CGPoint(x: placement.clip.midX, y: placement.clip.midY)
         clip.transform = CGAffineTransform(scaleX: placement.scale, y: placement.scale)
-        clip.cornerConfiguration = corners(sheet)
+        applyCorners(sheet)
         ground.frame = clip.bounds
         morphGlass.frame = clip.bounds
         morphGlyph.center = CGPoint(x: morphGlass.bounds.midX, y: morphGlass.bounds.midY)
@@ -467,13 +466,19 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
 
     /// The top corners 38; the bottom ones the screen's, less 2, when the
     /// sheet stands on the screen's foot.
-    private func corners(_ sheet: AttachMenuSheetLayout) -> UICornerConfiguration {
+    private func applyCorners(_ sheet: AttachMenuSheetLayout) {
         switch sheet.style {
-        case .card: return .uniformCorners(radius: .fixed(sheet.cornerRadius))
-        case .fullScreen: return .uniformCorners(radius: .fixed(0))
+        case .card:
+            CompatibleVisualEffect.setCornerRadius(sheet.cornerRadius, on: clip)
+        case .fullScreen:
+            CompatibleVisualEffect.setCornerRadius(0, on: clip)
         case .sheet:
             let screen: CGFloat = view.safeAreaInsets.bottom > 0 ? 55 : 0
-            return .uniformEdges(topRadius: .fixed(sheet.cornerRadius), bottomRadius: .fixed(AttachMenuMotion.Morph.bottomRadius(screen: screen)))
+            CompatibleVisualEffect.setTopAndBottomCorners(
+                on: clip,
+                topRadius: sheet.cornerRadius,
+                bottomRadius: AttachMenuMotion.Morph.bottomRadius(screen: screen)
+            )
         }
     }
 
@@ -522,9 +527,11 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         let unbounded = CGSize(width: CGFloat.greatestFiniteMagnitude, height: 44)
         let header = AttachMenuHeaderLayout(width: body.bounds.width, sides: sheet.sides, title: titleLabel.sizeThatFits(unbounded), arrow: false, countText: countLabel.sizeThatFits(unbounded), pixel: view.hairline)
         closeGlass.frame = header.close
+        CompatibleVisualEffect.setCapsule(on: closeGlass)
         closeButton.frame = closeGlass.bounds
         countGlass.bounds = CGRect(origin: .zero, size: header.count.size)
         countGlass.center = CGPoint(x: header.count.midX, y: header.count.midY)
+        CompatibleVisualEffect.setCapsule(on: countGlass)
         countIcon.frame = header.countIcon
         countLabel.frame = header.countLabel
         countButton.frame = countGlass.bounds
@@ -632,7 +639,7 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         clip.transform = .identity
         clip.bounds = CGRect(origin: .zero, size: source.size)
         clip.center = CGPoint(x: source.midX, y: source.midY)
-        clip.cornerConfiguration = .uniformCorners(radius: .fixed(source.height / 2))
+        CompatibleVisualEffect.setCornerRadius(source.height / 2, on: clip)
         morphGlass.isHidden = false
         morphGlass.frame = clip.bounds
         morphGlass.effect = nil
@@ -665,10 +672,10 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
                 animator.startAnimation()
             }
             UIView.animate(withDuration: M.cornersDuration, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
-                self.clip.cornerConfiguration = self.corners(sheet)
+                self.applyCorners(sheet)
             }
             UIView.animate(withDuration: M.contentFadeIn, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
-                self.morphGlass.effect = UIGlassEffect(style: .regular)
+                self.morphGlass.effect = CompatibleVisualEffect.glass()
                 self.ground.alpha = 1
                 self.setContent(shown: true)
             }
@@ -874,7 +881,7 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
         take(button)
         morphGlass.isHidden = false
         // Under the opaque ground still: it shows as the page fades off it.
-        morphGlass.effect = UIGlassEffect(style: .regular)
+        morphGlass.effect = CompatibleVisualEffect.glass()
         morphGlyph.alpha = 0
         // The button comes back only once the clip is on it, in one frame.
         var pending = 3
@@ -903,7 +910,7 @@ final class AttachSheetViewController: UIViewController, UICollectionViewDelegat
             animator.startAnimation()
         }
         UIView.animate(withDuration: M.cornersDuration, delay: 0, options: [.curveEaseInOut]) {
-            self.clip.cornerConfiguration = .uniformCorners(radius: .fixed(target.height / 2))
+            CompatibleVisualEffect.setCornerRadius(target.height / 2, on: self.clip)
         }
         UIView.animate(withDuration: M.contentFadeOut, delay: 0, options: [.curveEaseInOut]) {
             self.ground.alpha = 0
@@ -1402,7 +1409,7 @@ final class AttachMenuPlaceholderView: UIScrollView {
     private let image = IconView(.ionicons("image-outline"), size: AttachMenuPlaceholderLayout.Metrics.image, tint: Palette.attachMenuPlaceholderIcon)
     private let title = UILabel()
     private let text = UILabel()
-    private let primary = UIButton(configuration: .prominentGlass())
+    private let primary = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration(prominent: true))
     private let settings = UIButton(type: .system)
     private let cameraButton = UIButton(type: .system)
 

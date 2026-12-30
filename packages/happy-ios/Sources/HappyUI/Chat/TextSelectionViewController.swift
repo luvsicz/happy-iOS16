@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// text-selection.tsx: a text to select any part of, in a read-only text
 /// view inside a card, with Copy (all of it) in the header. Markdown Copy
@@ -49,7 +50,7 @@ final class TextSelectionViewController: UIViewController {
         textView.attributedText = ChatTextStyles.textSelection.string(text, color: Palette.text)
         card.addSubview(textView)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }

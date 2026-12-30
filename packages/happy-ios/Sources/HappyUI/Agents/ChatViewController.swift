@@ -6,6 +6,7 @@ import HappyLayout
 import HappyWire
 import QuickLook
 import UIKit
+import HappyDrawing
 import UniformTypeIdentifiers
 
 /// One V2 conversation, simplified from desktop's: the work's
@@ -2119,7 +2120,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
     }
 
     private var planKey: ChatPlanner.Key {
-        var key = ChatPlanner.Key(width: transcriptWidth, maxContentWidth: ContentWidth.maxWidth, environment: traitCollection.textEnvironment, references: subagentReferences, subagentTitles: chat.subagentTitles)
+        var key = ChatPlanner.Key(width: transcriptWidth, maxContentWidth: ContentWidth.maxWidth, environment: happyTextEnvironment, references: subagentReferences, subagentTitles: chat.subagentTitles)
         key.server = session.server
         key.agentId = media.agentId
         // Only a failure card reads the composer's model; without one the
@@ -2880,7 +2881,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         // it; its foot is the composer's edge.
         if pagesOn { layoutPages(card: screen.card.union(dock), listBottom: listBottom) }
         else if ultra.frame != view.bounds { ultra.frame = view.bounds }
-        ultra.followBudget = ChatFollow.budget(body: ChatTextStyles.text, scale: traitCollection.textEnvironment?.scale ?? .standard)
+        ultra.followBudget = ChatFollow.budget(body: ChatTextStyles.text, scale: happyTextEnvironment?.scale ?? .standard)
         ultra.setViewport(frame: screen.list, insets: UIEdgeInsets(top: view.safeAreaInsets.top + pinsRoom, left: 0, bottom: listBottom, right: 0),
                           keyboard: insetMotion, visibleTop: session.isCloud && automaton == nil && chat.display == .full)
         // Centred in what the transcript shows of itself.
@@ -4584,7 +4585,7 @@ final class PreviewFadeView: UIView {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         update()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.update()
         }
     }

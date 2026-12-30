@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Lucide's line icons that happy-app's fonts don't have, drawn as strokes
 /// on Lucide's 24 grid: `zap` (a direct connection), `monitor`, and
@@ -86,7 +87,7 @@ final class LineIconView: UIView {
         layer.addSublayer(shape)
         layer.addSublayer(dots)
         applyColor()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColor() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColor() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

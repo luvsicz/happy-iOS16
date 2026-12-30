@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// The bar over a composer while the person answers a message or forwards
 /// one (`ComposerReplyLayout`): on the composer's glass, "Replying to Olga"
@@ -34,7 +35,7 @@ final class ComposerReplyBar: UIView {
         super.init(frame: frame)
         accessibilityIdentifier = "composer-reply"
         glass.isUserInteractionEnabled = false
-        glass.cornerConfiguration = .corners(radius: .fixed(ComposerReplyLayout.Metrics.radius))
+        glass.setCornerRadius(ComposerReplyLayout.Metrics.radius)
         accent.backgroundColor = UIColor(Palette.unreadText)
         accent.layer.cornerRadius = ComposerReplyLayout.Metrics.accentWidth / 2
         title.textColor = UIColor(Palette.unreadText)
@@ -49,14 +50,14 @@ final class ComposerReplyBar: UIView {
         spoken.accessibilityIdentifier = "composer-reply-text"
         accessibilityElements = [spoken, close]
         applyFonts()
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in self.applyFonts() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyFonts() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
     private func applyFonts() {
-        title.font = ChatTextStyles.personName.font(in: traitCollection.textEnvironment)
-        words.font = ChatTextStyles.replyQuote.font(in: traitCollection.textEnvironment)
+        title.font = ChatTextStyles.personName.font(in: happyTextEnvironment)
+        words.font = ChatTextStyles.replyQuote.font(in: happyTextEnvironment)
         superview?.setNeedsLayout()
         setNeedsLayout()
     }

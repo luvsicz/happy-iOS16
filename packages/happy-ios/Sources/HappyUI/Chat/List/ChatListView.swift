@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 @MainActor
 protocol ChatListViewDelegate: AnyObject {
@@ -79,7 +80,7 @@ final class ChatListView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        ultra.followBudget = ChatFollow.budget(body: ChatTextStyles.markdownText, scale: traitCollection.textEnvironment?.scale ?? .standard)
+        ultra.followBudget = ChatFollow.budget(body: ChatTextStyles.markdownText, scale: happyTextEnvironment?.scale ?? .standard)
         ultra.setViewport(frame: sidesBand, insets: edgeInsets)
     }
 

@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The screen that can load a conversation's pictures and recordings, found
 /// up the responder chain from the view that shows one.
@@ -117,7 +118,7 @@ final class ChatMediaView: UIView, UploadRingTile, DownloadShowing {
         outline.layer.cornerCurve = .continuous
         outline.layer.borderWidth = 1
         addSubview(outline)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.updateOutline() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateOutline() }
         updateOutline()
     }
 

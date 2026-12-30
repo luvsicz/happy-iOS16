@@ -6,6 +6,7 @@ import HappyStore
 import HappyWire
 import os
 import UIKit
+import HappyDrawing
 
 private let logger = Logger(subsystem: "engineering.happy", category: "composer")
 
@@ -169,7 +170,7 @@ final class SessionComposerView: UIView, ChatComposerView, AgentInputCardDelegat
         super.init(frame: .zero)
         // Before anything is measured: every height here is measured as
         // drawn (docs/DYNAMIC-TYPE.md).
-        traitOverrides.followsTextSize = true
+        happyFollowsTextSize = true
 
         card.delegate = self
         addSubview(card)
@@ -205,11 +206,11 @@ final class SessionComposerView: UIView, ChatComposerView, AgentInputCardDelegat
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(appWillResignActive), name: UIApplication.willResignActiveNotification, object: nil)
         center.addObserver(self, selector: #selector(appWillResignActive), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitHorizontalSizeClass.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyDetails()
             self.composerDelegate?.composerDidInvalidateHeight(self)
         }
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             guard self.syncTextSize() else { return }
             self.setNeedsLayout()
             self.composerDelegate?.composerDidInvalidateHeight(self)
@@ -446,7 +447,7 @@ final class SessionComposerView: UIView, ChatComposerView, AgentInputCardDelegat
 
     /// The person's text size, as the composer draws it.
     private var textScale: TextScale? {
-        traitCollection.textEnvironment?.scale
+        happyTextEnvironment?.scale
     }
 
     /// Draws the rows again if the text size moved since; true if it did.
@@ -1305,7 +1306,7 @@ final class ContextGaugeView: UIView {
         }
         progress.lineCap = .round
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }

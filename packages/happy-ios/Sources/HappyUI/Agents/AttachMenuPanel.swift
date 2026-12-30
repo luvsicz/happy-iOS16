@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import HappyLayout
+import HappyDrawing
 import UIKit
 
 /// Telegram's glass panel at the foot of the "+" menu (`AttachmentPanel`,
@@ -19,10 +20,8 @@ final class AttachMenuPanel: UIView, UIGestureRecognizerDelegate {
     private(set) var picking = false
 
     private let glass = UIVisualEffectView(effect: AttachMenuPanel.glassEffect())
-    private static func glassEffect() -> UIGlassEffect {
-        let effect = UIGlassEffect(style: .regular)
-        effect.isInteractive = true
-        return effect
+    private static func glassEffect() -> UIVisualEffect {
+        CompatibleVisualEffect.glass(isInteractive: true)
     }
     /// The tabs' space: the bar less 3 all round, its ends round (28).
     private let tabsHost = UIView()
@@ -192,7 +191,7 @@ final class AttachMenuPanel: UIView, UIGestureRecognizerDelegate {
         let apply = {
             self.frame = layout.tabBar
             self.glass.frame = self.bounds
-            self.glass.cornerConfiguration = .capsule(maximumRadius: layout.glassRadius)
+            CompatibleVisualEffect.setCapsule(on: self.glass, maximumRadius: layout.glassRadius)
             let tabsOrigin = CGPoint(x: inset, y: inset + (self.picking ? -AttachMenuMetrics.tabsRise : 0))
             self.tabsHost.frame = CGRect(origin: tabsOrigin, size: CGSize(width: layout.tabBar.width - 2 * inset, height: layout.tabBar.height - 2 * inset))
             self.tabsPlain.frame = self.tabsHost.bounds

@@ -60,7 +60,7 @@ final class ShareNoticeViewController: UIViewController {
         scroll.alwaysBounceVertical = false
         view.addSubview(scroll)
         applyFonts()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.applyFonts() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyFonts() }
     }
 
     private func applyFonts() {

@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's working line (`AgentWorkingStatus`) at the transcript's foot:
 /// the braille loader, the turn's clock, a "·", and the phase under the
@@ -196,7 +197,7 @@ final class BrailleView: UIView {
             layer.addSublayer(dot)
             dots.append(dot)
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsLayout() }
         NotificationCenter.default.addObserver(self, selector: #selector(foregrounded), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(wentAway), name: UIApplication.didEnterBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(animate), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
@@ -306,7 +307,7 @@ final class WaitRingView: UIView {
             layer.addSublayer(shape)
         }
         fill.lineCap = .round
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.colour() }
+        observeTraitCollectionChanges { (self: Self, _) in self.colour() }
         colour()
     }
 
@@ -347,7 +348,7 @@ final class WorkingSignalView: UIView {
         addSubview(loader)
         isHidden = true
         loader.tintColor = UIColor(Palette.rowText)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.loader.tintColor = UIColor(Palette.rowText) }
+        observeTraitCollectionChanges { (self: Self, _) in self.loader.tintColor = UIColor(Palette.rowText) }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

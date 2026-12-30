@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The composer's text full screen, as Telegram's input expands once it is
 /// past the lines the card shows: the same text with the caret where it
@@ -41,7 +42,7 @@ final class ComposerEditorViewController: UIViewController, UITextViewDelegate {
     }
 
     private var inputStyle: TextStyle {
-        traitCollection.textEnvironment.map { TextStyles.composerInput.scaled($0.scale) } ?? TextStyles.composerInput
+        happyTextEnvironment.map { TextStyles.composerInput.scaled($0.scale) } ?? TextStyles.composerInput
     }
 
     override func viewDidLoad() {

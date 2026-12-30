@@ -35,7 +35,7 @@ final class ChatPickerCell: UITableViewCell {
         for view in [tile, seedling, picture, title, time, line] { contentView.addSubview(view) }
         isAccessibilityElement = true
         accessibilityTraits = .button
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.applyFonts() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyFonts() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

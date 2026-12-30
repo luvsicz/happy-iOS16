@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Home's bar at the foot of the iPad's sidebar (`SidebarBottomBarLayout`):
 /// settings at the bottom left in a glass circle, and compose at the
@@ -13,8 +14,8 @@ import UIKit
 /// does under a toolbar (`follow`).
 @MainActor
 final class SidebarBottomBar: UIView {
-    let settings = UIButton(configuration: .glass())
-    let compose = UIButton(configuration: .prominentGlass())
+    let settings = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration())
+    let compose = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration(prominent: true))
     /// Nothing can be started from here: settings alone.
     var showsCompose = true {
         didSet {

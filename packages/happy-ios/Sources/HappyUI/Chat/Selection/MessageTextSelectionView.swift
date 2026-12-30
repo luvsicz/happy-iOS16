@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UIKit.UIGestureRecognizerSubclass
 
 /// Selects part of a lifted message's words, as Telegram's
@@ -69,7 +70,7 @@ final class MessageTextSelectionView: UIView, UIGestureRecognizerDelegate, @prec
         addInteraction(menu)
         editMenu = menu
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable)

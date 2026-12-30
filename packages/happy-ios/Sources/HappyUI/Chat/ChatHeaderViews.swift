@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 // ChatHeaderView.tsx on a phone: the title in a glass capsule and the
 // session's avatar in a glass circle, over MobileHeaderScrim. The screen
@@ -71,7 +72,7 @@ final class ChatHeaderTitleView: UIControl {
         accessibilityTraits = [.button, .header]
         accessibilityIdentifier = "chat-title"
         measure.onApply = { [weak self] in self?.planned() }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.requestPlan()
             self.setNeedsLayout()
         }
@@ -109,7 +110,7 @@ final class ChatHeaderTitleView: UIControl {
 
     /// What it is planned from at `width`. Reads, no measuring.
     private func input(width: CGFloat) -> ChatHeaderTitleInput? {
-        model.map { ChatHeaderTitleInput(model: $0, width: width, text: text ?? traitCollection.measuredTextEnvironment) }
+        model.map { ChatHeaderTitleInput(model: $0, width: width, text: text ?? measuredTextEnvironment) }
     }
 
     /// Asks for the capsule at `maxWidth`, or at what the bar handed over
@@ -315,7 +316,7 @@ final class ChatCliWarningPill: UIControl {
         accessibilityLabel = Strings.SessionDetail.cliVersionOutdated
         measure.onApply = { [weak self] in self?.onNeedsLayout?() }
         // A new size is measured when the screen next places it.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.superview?.setNeedsLayout()
         }
     }
@@ -328,7 +329,7 @@ final class ChatCliWarningPill: UIControl {
     /// The label's size on a screen `width` wide, as planned: asked for at
     /// that width, the last plan's until that is in, nil before the first.
     func label(width: CGFloat) -> Measurable? {
-        measure.request(ChatCliWarningInput(label: Strings.SessionDetail.cliVersionOutdated, width: width, text: traitCollection.measuredTextEnvironment))
+        measure.request(ChatCliWarningInput(label: Strings.SessionDetail.cliVersionOutdated, width: width, text: measuredTextEnvironment))
         return measure.plan.map { .fixed($0.size) }
     }
 
@@ -367,7 +368,7 @@ final class ChatLandscapeBackButton: UIControl {
         accessibilityTraits = .button
         accessibilityLabel = Strings.Common.back
         updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateColors()
         }
     }
@@ -405,7 +406,7 @@ final class ChatStatusBarStrip: UIView {
         layer.shadowOpacity = 0.1
         layer.shadowRadius = 3
         updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateColors()
         }
     }
@@ -485,7 +486,7 @@ final class ChatPlaceholderView: UIView {
         pagingSpinner.hidesWhenStopped = true
         addSubview(pagingSpinner)
         measure.onApply = { [weak self] in self?.setNeedsLayout() }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayout()
         }
     }
@@ -505,7 +506,7 @@ final class ChatPlaceholderView: UIView {
     /// What the placeholder is measured from now. Reads, no measuring.
     private var measureInput: ChatPlaceholderInput? {
         guard let model, bounds.width > 0 else { return nil }
-        return ChatPlaceholderInput(model: model, width: bounds.width, text: traitCollection.measuredTextEnvironment, spinner: pagingSpinner.intrinsicContentSize)
+        return ChatPlaceholderInput(model: model, width: bounds.width, text: measuredTextEnvironment, spinner: pagingSpinner.intrinsicContentSize)
     }
 
     override func layoutSubviews() {

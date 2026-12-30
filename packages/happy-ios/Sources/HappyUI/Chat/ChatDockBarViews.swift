@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 // The bars between the conversation and the composer that aren't the
 // question banner: InactiveArchivedHint and AgentGoalBar above it,
@@ -74,7 +75,7 @@ final class ChatInactiveHintView: UIView {
             self?.onNeedsLayout?()
         }
         // A new size is measured when the dock next asks for its height.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayoutUpTheTree()
         }
     }
@@ -120,7 +121,7 @@ final class ChatInactiveHintView: UIView {
     var barMeasurable: Measurable {
         Measurable { [self] width in
             guard let model else { return .zero }
-            measure.request(ChatDockBarInput(model: model, width: width, text: traitCollection.measuredTextEnvironment))
+            measure.request(ChatDockBarInput(model: model, width: width, text: measuredTextEnvironment))
             return measure.plan?.layout.size ?? .zero
         }
     }
@@ -193,7 +194,7 @@ private final class ChatHintCard: UIControl {
         isAccessibilityElement = true
         accessibilityTraits = .button
         updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateColors()
         }
     }
@@ -251,7 +252,7 @@ final class ChatGoalBarView: UIView {
         for view in [label, text] { view.isAccessibilityElement = false }
         for view in [icon, label, text] { addSubview(view) }
         updateBorder()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateBorder()
         }
         measure.onApply = { [weak self] in
@@ -259,7 +260,7 @@ final class ChatGoalBarView: UIView {
             self?.onNeedsLayout?()
         }
         // A new size is measured when the dock next asks for its height.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayoutUpTheTree()
         }
     }
@@ -301,7 +302,7 @@ final class ChatGoalBarView: UIView {
     var barMeasurable: Measurable {
         Measurable { [self] width in
             guard let model else { return .zero }
-            measure.request(ChatDockBarInput(model: model, width: width, text: traitCollection.measuredTextEnvironment))
+            measure.request(ChatDockBarInput(model: model, width: width, text: measuredTextEnvironment))
             return measure.plan?.layout.size ?? .zero
         }
     }
@@ -408,7 +409,7 @@ final class ChatRigActivityView: UIView {
             self?.onNeedsLayout?()
         }
         // A new size is measured when the dock next asks for its height.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayoutUpTheTree()
         }
     }
@@ -449,7 +450,7 @@ final class ChatRigActivityView: UIView {
     var barMeasurable: Measurable {
         Measurable { [self] width in
             guard let model else { return .zero }
-            measure.request(ChatDockBarInput(model: model, width: width, text: traitCollection.measuredTextEnvironment))
+            measure.request(ChatDockBarInput(model: model, width: width, text: measuredTextEnvironment))
             return measure.plan?.layout.size ?? .zero
         }
     }

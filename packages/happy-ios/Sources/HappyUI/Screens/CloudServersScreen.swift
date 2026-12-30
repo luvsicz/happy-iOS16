@@ -7,6 +7,7 @@ import HappyCore
 import HappyLayout
 import OSLog
 import UIKit
+import HappyDrawing
 
 /// The navigation Happy Cloud is presented in, full screen; the
 /// coordinator dismisses it over the account it opened.
@@ -1145,7 +1146,7 @@ class CloudStageViewController: CloudFullscreenViewController, CloudFlowScreen, 
         scroll.delegate = self
         // A step that scrolls whole tucks under the bar as chat detail's
         // messages do: the bar's own soft material over it, no line.
-        if pinsActions, scrollsHeader { scroll.topEdgeEffect.style = .soft }
+        if #available(iOS 26.0, *), pinsActions, scrollsHeader { scroll.topEdgeEffect.style = .soft }
         view.addSubview(scroll)
         // A list scrolls alone, under its art, title and line (`pinsActions`).
         for subview in [art, titleLabel, bodyLabel, bodyWords].compactMap({ $0 as UIView? }) { (pinsActions ? view : scroll).addSubview(subview) }
@@ -1795,7 +1796,7 @@ final class CloudProviderButton: UIControl {
             mark = UIImageView()
         }
         label = StyledLabel(style: TextStyles.cloudProviderButton, color: provider == .apple ? Palette.cloudAppleInk : Palette.startText, lines: 1)
-        glass = provider == .apple ? nil : UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+        glass = provider == .apple ? nil : UIVisualEffectView(effect: CompatibleVisualEffect.glass())
         super.init(frame: .zero)
         accessibilityIdentifier = identifier
         isAccessibilityElement = true
@@ -1816,9 +1817,9 @@ final class CloudProviderButton: UIControl {
         }
         // A pill of one height keeps its words at their size, as Apple's
         // own button does, so none is cut short.
-        traitOverrides.followsTextSize = false
+        happyFollowsTextSize = false
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
     }
 
@@ -1875,7 +1876,7 @@ final class CloudProviderButton: UIControl {
         layer.cornerRadius = bounds.height / 2
         if let glass {
             glass.frame = bounds
-            glass.cornerConfiguration = .corners(radius: .fixed(Double(bounds.height / 2)))
+            CompatibleVisualEffect.setCornerRadius(bounds.height / 2, on: glass)
         }
         let layout = CloudProviderButtonLayout(size: bounds.size, label: labelSize, endMargin: provider.endMargin)
         mark.setLayoutFrame(provider.mark == nil ? layout.logo : layout.mark)
@@ -1901,7 +1902,7 @@ final class CloudBadgeView: UIView {
         backgroundColor = UIColor(fill)
         layer.cornerCurve = .continuous
         // Fixed, as the pills it sits on are.
-        traitOverrides.followsTextSize = false
+        happyFollowsTextSize = false
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -1940,7 +1941,7 @@ final class CloudProviderMarkView: UIView {
         super.init(frame: .zero)
         isOpaque = false
         contentMode = .redraw
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.setNeedsDisplay() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsDisplay() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

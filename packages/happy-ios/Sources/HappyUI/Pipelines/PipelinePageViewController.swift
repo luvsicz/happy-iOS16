@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What a run's or node's page derives its rows from.
 protocol PipelinePageInput: Sendable {
@@ -103,7 +104,7 @@ class PipelinePageViewController<Input: PipelinePageInput>: UIViewController {
         )
         self.pipeline = pipeline
         follow(pipeline)
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateEnvironment()
         }
         headerWatch = session.watchHeader { [weak self] state in
@@ -186,7 +187,7 @@ class PipelinePageViewController<Input: PipelinePageInput>: UIViewController {
         env.width = list.contentWidth
         env.maxWidth = list.maxWidth
         env.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        env.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        env.scale = happyTextEnvironment?.scale.multiplier ?? 1
         env.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         env.dark = traitCollection.userInterfaceStyle == .dark
         env.theme = traitCollection.theme

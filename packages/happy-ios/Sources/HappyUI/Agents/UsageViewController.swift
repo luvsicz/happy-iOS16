@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// Settings › Usage, as desktop's: a year of daily token totals over
 /// everything ("Activity"), then each service's accounts, the most used
@@ -126,7 +127,7 @@ final class UsageViewController: UIViewController, UIGestureRecognizerDelegate, 
         scroll.addGestureRecognizer(tap)
         activityGrid.onScroll = { [weak self] in self?.select(nil) }
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         show()
     }
 

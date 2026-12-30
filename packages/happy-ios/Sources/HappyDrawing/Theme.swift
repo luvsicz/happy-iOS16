@@ -2,6 +2,7 @@
 import CoreText
 import os
 import HappyLayout
+import ObjectiveC
 import UIKit
 
 extension UIColor {
@@ -10,7 +11,7 @@ extension UIColor {
     }
 
     /// A dynamic colour that follows light and dark appearance, and the
-    /// custom theme in the traits (`ThemeTrait`) where it overrides the
+    /// custom theme in the view environment where it overrides the
     /// token's role.
     public convenience init(_ token: ColorToken) {
         let light = UIColor(token.light)
@@ -20,23 +21,15 @@ extension UIColor {
             return
         }
         self.init { traits in
-            if let theme = traits[ThemeTrait.self] { return UIColor(token.resolve(dark: theme.base == .dark, theme: theme)) }
+            if let theme = traits.theme { return UIColor(token.resolve(dark: theme.base == .dark, theme: theme)) }
             return traits.userInterfaceStyle == .dark ? dark : light
         }
     }
 }
 
-/// The custom theme a view tree paints (Happy Theme v1), nil for the
-/// built-in light and dark. `ThemeController` sets it on every window
-/// beside `overrideUserInterfaceStyle`; a change re-resolves every dynamic
-/// `UIColor(token)` like a change of style does, and reaches whatever
-/// registers for `UIView.appearanceTraits`.
-public struct ThemeTrait: UITraitDefinition {
-    public static let defaultValue: CustomTheme? = nil
-    public static let affectsColorAppearance = true
-    public static let name = "HappyTheme"
-    public static let identifier = "engineering.happy.theme"
-}
+/// Kept as a source-compatible marker for callers that used the former
+/// iOS 17 custom trait. New code uses `happyTheme` on a view or controller.
+public enum ThemeTrait {}
 
 /// The custom theme the windows paint, for drawings made off the main
 /// thread from values that carry only `dark` (cards, home's rows): they
@@ -55,22 +48,29 @@ public enum ActiveTheme {
 
 extension UITraitCollection {
     /// The custom theme these traits paint.
-    public var theme: CustomTheme? { self[ThemeTrait.self] }
+    public var theme: CustomTheme? {
+        if let value = objc_getAssociatedObject(self, &TraitThemeAssociation.key) as? TraitThemeValue {
+            return value.theme
+        }
+        return ActiveTheme.current
+    }
 
     /// Traits for drawing away from the view tree: `dark` and `theme`, as a
     /// view under them would see.
     public static func appearance(dark: Bool, theme: CustomTheme?) -> UITraitCollection {
-        UITraitCollection { traits in
-            traits.userInterfaceStyle = dark ? .dark : .light
-            traits[ThemeTrait.self] = theme
-        }
+        let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+        objc_setAssociatedObject(traits, &TraitThemeAssociation.key, TraitThemeValue(theme), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return traits
     }
 }
 
-extension UIView {
-    /// What a colour baked into a layer or a drawing re-resolves on: the
-    /// style and the custom theme.
-    public static var appearanceTraits: [UITrait] { [UITraitUserInterfaceStyle.self, ThemeTrait.self] }
+private final class TraitThemeValue: NSObject {
+    let theme: CustomTheme?
+    init(_ theme: CustomTheme?) { self.theme = theme }
+}
+
+private enum TraitThemeAssociation {
+    nonisolated(unsafe) static var key: UInt8 = 0
 }
 
 extension LayoutInsets {

@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 
 /// session/[id]/message/[messageId].tsx: one message on its own screen. A
 /// tool shows all of ToolFullView, output included and nothing collapsed;
@@ -83,10 +84,10 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
         // path or command stay readable.
         titleView.titleLabel.decoration = Self.truncatingMiddle
         titleView.titleLabel.accessibilityTraits = .header
-        titleView.traitOverrides.followsTextSize = true
+        titleView.happyFollowsTextSize = true
         navigationItem.titleView = titleView
         updateTitleTextSize()
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateTitleTextSize()
             self.view.setNeedsLayout()
         }
@@ -138,7 +139,7 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
         canvas.visibleRect = scrollView.convert(scrollView.bounds, to: canvas)
         let safe = view.safeAreaLayoutGuide.layoutFrame
         spinner.center = CGPoint(x: safe.midX, y: safe.midY)
-        let text = view.traitCollection.textEnvironment
+        let text = view.happyTextEnvironment
         if contentFrame.width != lastLayoutWidth || text != lastLayoutText {
             lastLayoutWidth = contentFrame.width
             lastLayoutText = text
@@ -207,7 +208,7 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
             return
         }
         let label = UILabel()
-        label.attributedText = ChatRowRenderer.newFileBadge(lines, in: view.traitCollection.textEnvironment)
+        label.attributedText = ChatRowRenderer.newFileBadge(lines, in: view.happyTextEnvironment)
         label.sizeToFit()
         let item = UIBarButtonItem(customView: label)
         if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
@@ -219,7 +220,7 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
     /// controller's own traits: in its trait change its view's are still
     /// the old ones.
     private func updateTitleTextSize() {
-        titleView.traitOverrides.preferredContentSizeCategory = traitCollection.preferredContentSizeCategory
+        titleView.happyPreferredContentSizeCategory = traitCollection.preferredContentSizeCategory
     }
 
     /// The title's style cuts a line at its tail; ToolHeader cuts it in the
@@ -286,7 +287,7 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
             diffExpanded: diffExpanded,
             maxContentWidth: maxContentWidth,
             focusFile: focusFile,
-            text: ChatRowText(environment: view.traitCollection.textEnvironment, words: words),
+            text: ChatRowText(environment: view.happyTextEnvironment, words: words),
             render: render
         )
         let width = contentFrame.width
@@ -305,7 +306,7 @@ final class MessageDetailViewController: UIViewController, UIScrollViewDelegate,
             // empty, and one in a language the screens no longer speak is
             // another screen's: never shown.
             guard plan.id == self.message?.id, width == self.contentFrame.width,
-                  input.text.environment == self.view.traitCollection.textEnvironment, !input.render.isClosed,
+                  input.text.environment == self.view.happyTextEnvironment, !input.render.isClosed,
                   self.words.language == AppLocalization.language else { return }
             self.show(plan, text: input.text.environment)
         }

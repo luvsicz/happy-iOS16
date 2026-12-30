@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Home for an agent connection: its V2 under a clear navigation bar, the
 /// list running under it with iOS 26's soft scroll edge as the bar's shade.
@@ -64,7 +65,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// it is as the bar's own buttons do (`fadeRailCompose`), and while
     /// search is open, whose close takes its place.
     private lazy var railCompose: UIButton = {
-        let button = UIButton(configuration: .prominentGlass())
+        let button = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration(prominent: true))
         button.configuration?.image = .newWorkIcon()
         button.configuration?.cornerStyle = .capsule
         button.configuration?.baseForegroundColor = UIColor(Palette.composeInk)
@@ -171,13 +172,14 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
         // The conversation's own ground, light and dark; none as the iPad's
         // sidebar, where the system's sidebar shows.
         applyGround()
-        registerForTraitChanges([SidebarColumnTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyGround()
             self.applyChrome()
         }
         #if compiler(>=6.4.1)
         if #available(iOS 27.1, *) {
-            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (self: Self, _) in
+            observeTraitCollectionChanges { (self: Self, previous: UITraitCollection) in
+                guard self.traitCollection.verticalBarEdge != previous.verticalBarEdge else { return }
                 // Going under a pushed screen home is on no side for a
                 // moment: nothing of it changes, or an open search would
                 // close (`viewIsAppearing`).
@@ -324,7 +326,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
         searchMoves += 1
         let move = searchMoves
         let open = search.isActive
-        guard !traitCollection.isSidebarColumn else {
+        guard !happyIsSidebarColumn else {
             placeSearch()
             guard !open else { return }
             // Over the list until that has faded back in under it.
@@ -377,7 +379,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// Moving between them closes an open search.
     private func applyChrome() {
         shownBarSide = barSide
-        let sidebar = traitCollection.isSidebarColumn
+        let sidebar = happyIsSidebarColumn
         search.end(animated: false)
         search.form = sidebar ? .sidebar : .phone
         if showsSignedOut {
@@ -480,12 +482,12 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// The toolbar's frames while the microphone records; nil as the
     /// iPad's sidebar, whose toolbar has no microphone.
     private func recordingLayout(in toolbar: UIToolbar) -> RecordToolbarLayout? {
-        guard !traitCollection.isSidebarColumn, record.window != nil else { return nil }
+        guard !happyIsSidebarColumn, record.window != nil else { return nil }
         return RecordToolbarLayout(width: toolbar.bounds.width, microphone: record.convert(record.bounds, to: toolbar), after: 1)
     }
 
     private func applyGround() {
-        view.backgroundColor = traitCollection.isSidebarColumn ? .clear : UIColor(Palette.surface)
+        view.backgroundColor = happyIsSidebarColumn ? .clear : UIColor(Palette.surface)
     }
 
     /// The link's status in the account's name's place while it isn't live.
@@ -500,7 +502,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// is the title, centred.
     func updateBar() {
         guard let switcher else { return }
-        let sidebar = traitCollection.isSidebarColumn
+        let sidebar = happyIsSidebarColumn
         guard !searchHeader.isAway else {
             navigationItem.leftBarButtonItems = nil
             navigationItem.rightBarButtonItems = nil
@@ -533,10 +535,10 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// Beside a vertical bar with no room for a header (a folded iPhone
     /// Duo): the switcher and search are the bar's buttons.
     private var isCompactRail: Bool {
-        usesDrawer && hasVerticalBar && !traitCollection.isSidebarColumn && !showsSignedOut && HomeRail.isCompact(size: view.bounds.size)
+        usesDrawer && hasVerticalBar && !happyIsSidebarColumn && !showsSignedOut && HomeRail.isCompact(size: view.bounds.size)
     }
     /// Search opens beside the bar, not over it: its buttons stay.
-    var keepsBarInSearch: Bool { hasVerticalBar && !traitCollection.isSidebarColumn }
+    var keepsBarInSearch: Bool { hasVerticalBar && !happyIsSidebarColumn }
     /// As the bar last had it: folding and opening change it.
     private var shownCompactRail = false
     private lazy var searchItem = HeaderBar.searchItem { [weak self] in self?.search.begin() }
@@ -750,7 +752,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
         switcher?.layout()
         let safeArea = LayoutInsets(view.safeAreaInsets)
         let control: CGRect?
-        if traitCollection.isSidebarColumn {
+        if happyIsSidebarColumn {
             let bar = bottomBar.layout(size: view.bounds.size, safeArea: safeArea)
             bottomBar.apply(bar, in: view.bounds)
             control = bar.bar
@@ -764,7 +766,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
         var insets = room.insets
         placeRailCompose()
         var searchInsets = room.insets
-        if traitCollection.isSidebarColumn {
+        if happyIsSidebarColumn {
             announcement?.place(over: view)
             // The list starts under the field; what search finds, under
             // the field held at its rest and what it looks for.
@@ -806,7 +808,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
         // The list is narrower than home on a wide screen, and its head's
         // coordinates are the list's: over all of home from there too.
         let bounds = searchRides ? overHome : view.bounds
-        guard !traitCollection.isSidebarColumn else {
+        guard !happyIsSidebarColumn else {
             v2.listLift = 0
             search.apply(SidebarSearchLayout(
                 width: view.bounds.width, chromeTop: v2.contentInsets.chromeTop, scrolled: scrolled,
@@ -886,7 +888,7 @@ extension AgentHomeViewController {
     /// toolbar's last glass button.
     func voiceTouchCompose() -> VoiceTouch.Mark? {
         guard isInSight else { return nil }
-        if traitCollection.isSidebarColumn {
+        if happyIsSidebarColumn {
             let button = bottomBar.compose
             guard button.window != nil, !button.isHidden else { return nil }
             return VoiceTouch.glassMark(button)

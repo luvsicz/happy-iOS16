@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// Light, dark and the person's custom themes. happy-app applies
 /// `themePreference` the way this still applies a built-in one: unistyles.ts
@@ -56,8 +57,9 @@ public enum ThemeController {
     /// Pins `window` to `applied`, or lets it follow the system, and gives
     /// it RN's root view background.
     public static func apply(_ applied: Applied, to window: UIWindow) {
+        ActiveTheme.current = applied.theme
         window.overrideUserInterfaceStyle = applied.style
-        window.traitOverrides[ThemeTrait.self] = applied.theme
+        window.happyTheme = applied.theme
         window.backgroundColor = UIColor(Palette.groupedBackground)
     }
 
@@ -213,7 +215,7 @@ public enum ThemeController {
                 apply(next, to: window)
             } else {
                 window.overrideUserInterfaceStyle = next.style
-                window.traitOverrides[ThemeTrait.self] = next.theme
+                window.happyTheme = next.theme
             }
         }
     }

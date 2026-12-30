@@ -3,6 +3,7 @@ import Foundation
 @testable import HappyCore
 @testable import HappyUI
 import HappyWire
+import HappyDrawing
 import UIKit
 import WebKit
 import XCTest
@@ -111,7 +112,7 @@ final class HostedSpaceTests: XCTestCase {
             await afterLoad(server)
             await session.store.externalEvent(.object(["type": .string("spaces.changed")]))
         }
-        try await waitFor(text) { (viewer.contentUnavailableConfiguration as? UIContentUnavailableConfiguration)?.text == text }
+        try await waitFor(text) { viewer.compatibleUnavailableContent?.text == text }
         if text == Strings.Spaces.unsupported {
             try await Task.sleep(for: .milliseconds(1200))
             let reads = await server.editionReads.count
@@ -150,13 +151,13 @@ final class HostedSpaceTests: XCTestCase {
             let reads = await server.editionReads.count
             XCTAssertEqual(reads, initial + 1, "Invalid editions should not start a retry loop")
             XCTAssertTrue(web() === original)
-            XCTAssertNil(viewer.contentUnavailableConfiguration)
+            XCTAssertNil(viewer.compatibleUnavailableContent)
             let input = try await original.evaluateJavaScript("document.querySelector('input').value") as? String
             XCTAssertEqual(input, "unsaved")
         }
         await server.failReads([401])
         await change()
-        try await waitFor("authorization refused") { web() == nil && viewer.contentUnavailableConfiguration != nil }
+        try await waitFor("authorization refused") { web() == nil && viewer.compatibleUnavailableContent != nil }
     }
 
     func testRecheckKeepsUnsavedWebInputRetriesAndNeverFallsBackToLive() async throws {
@@ -184,8 +185,8 @@ final class HostedSpaceTests: XCTestCase {
         try await waitFor("temporary failure") { await server.editionReads.count == initial + 4 }
         await server.finishDraft()
         await change()
-        try await waitFor("draft removed") { viewer.children.isEmpty && viewer.contentUnavailableConfiguration != nil }
-        XCTAssertEqual((viewer.contentUnavailableConfiguration as? UIContentUnavailableConfiguration)?.text, Strings.Spaces.draftGone)
+        try await waitFor("draft removed") { viewer.children.isEmpty && viewer.compatibleUnavailableContent != nil }
+        XCTAssertEqual(viewer.compatibleUnavailableContent?.text, Strings.Spaces.draftGone)
         try await Task.sleep(for: .milliseconds(1200))
         let reads = await server.editionReads
         XCTAssertEqual(reads.count, initial + 5, "The old retry should have been cancelled")
@@ -561,7 +562,7 @@ final class HostedSpaceTests: XCTestCase {
 
     func testViewerRechecksAccessOnChangeAndResumeAndClosesWhenCapabilityGoesAway() async throws {
         try await exerciseAccessChanges(make: { SpaceViewController(session: $0, id: SpaceTestServer.id, preview: true) }) { screen, visible in
-            !screen.children.isEmpty == visible && (visible || screen.contentUnavailableConfiguration != nil)
+            !screen.children.isEmpty == visible && (visible || screen.compatibleUnavailableContent != nil)
         }
     }
 

@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// One access policy, read-only: its description, its category, whether it
 /// allows or denies and is on, who changed it last and when. What decides
@@ -121,7 +122,7 @@ final class PolicyViewController: UIViewController {
                 self.heard(state)
             }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in self.render() }
+        observeTraitCollectionChanges { (self: Self, _) in self.render() }
     }
 
     private func named(_ users: [String: TeamUser]) {
@@ -189,7 +190,7 @@ final class PolicyViewController: UIViewController {
 
     // MARK: Drawing
 
-    private var textScale: CGFloat { traitCollection.textEnvironment?.scale.multiplier ?? 1 }
+    private var textScale: CGFloat { happyTextEnvironment?.scale.multiplier ?? 1 }
 
     private func render() {
         guard isViewLoaded else { return }

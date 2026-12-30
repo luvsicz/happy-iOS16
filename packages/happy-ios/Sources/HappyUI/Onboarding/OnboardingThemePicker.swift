@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The onboarding chat's theme picker, in the options' place in the
 /// transcript, under the agent's words: the looks in a row on one ground of the chat's glass (an
@@ -137,7 +138,7 @@ private final class ThemeSwatch: UIView {
         addSubview(ring)
         addSubview(disc)
         for view in [half, ink, accent] { disc.addSubview(view) }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsLayout() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

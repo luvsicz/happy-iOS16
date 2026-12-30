@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A tool section's one line as planned (`ChatPlanner.section`): its glyph
 /// and its runs of words, in the line's own coordinates, and what it shows,
@@ -88,7 +89,7 @@ final class ChatToolLineView: UIView {
         isUserInteractionEnabled = false
         isAccessibilityElement = false
         addSubview(clock)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             guard let line = self.shown?.line else { return }
             self.show(line, motion: .rest)
         }

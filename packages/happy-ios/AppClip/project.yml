@@ -2,7 +2,7 @@
 name: HappyBotDevelopment
 options:
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "16.0"
 configs:
   Debug: debug
   Preview: release

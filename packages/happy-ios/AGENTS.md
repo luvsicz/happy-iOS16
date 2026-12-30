@@ -1076,8 +1076,10 @@ To keep parallel work from colliding:
     no tombstone or "deleted since" feed. A server-side deletion feed
     would remove that.
   - Machines have no delta endpoint and are fetched in full.
-- Deployment target is iOS 17. It is needed for the
-  `registerForTraitChanges` and `keyboardLayoutGuide` APIs, among others.
+- The upstream client targets iOS 26. The local iOS 16 compatibility branch
+  uses a trait-change observer fallback and a patched UltraView dependency;
+  keep every newer UIKit API behind an availability check or provide a
+  working fallback before claiming iOS 16 support.
 - Terminals that only speak auth v1 (which hands over the master secret)
   are refused with an "update Happy" message. happy-app still accepts them.
 - happy-app's `normalizeSecretKey` treats any input containing `-` as the

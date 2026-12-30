@@ -3,12 +3,14 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// A screen that shows a kind's content under a task's own bar.
 @MainActor
 protocol ServerDocumentShowing: UIViewController {
     /// Nil where the same screen shows an artifact.
     var server: ServerDocumentPage? { get }
+    func serverUnavailable(_ content: CompatibleUnavailableContent)
 }
 
 extension DocumentViewController: ServerDocumentShowing {}

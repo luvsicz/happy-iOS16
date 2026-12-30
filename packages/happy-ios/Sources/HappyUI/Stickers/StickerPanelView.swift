@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What stands in the keyboard's place, on its material, holding the panel.
 /// The system keeps an `inputView` at the height it first had there, so
@@ -313,8 +314,8 @@ final class StickerOfferView: UIVisualEffectView {
 
     init() {
         super.init(effect: nil)
-        effect = UIGlassEffect(style: .regular)
-        cornerConfiguration = .uniformCorners(radius: .fixed(StickerMetrics.offerRadius))
+        effect = CompatibleVisualEffect.glass()
+        CompatibleVisualEffect.setCornerRadius(StickerMetrics.offerRadius, on: self)
         accessibilityIdentifier = "sticker-offer"
         accessibilityLabel = Strings.Stickers.offers
         scroll.showsHorizontalScrollIndicator = false
@@ -362,6 +363,7 @@ final class StickerOfferView: UIVisualEffectView {
         isHidden = layout.frame.height <= 0
         guard !isHidden else { return }
         setLayoutFrame(layout.frame)
+        CompatibleVisualEffect.setCornerRadius(StickerMetrics.offerRadius, on: self)
         scroll.frame = CGRect(origin: .zero, size: layout.frame.size)
         scroll.contentSize = CGSize(width: layout.contentWidth, height: layout.frame.height)
         for (cell, frame) in zip(cells, layout.cells) {

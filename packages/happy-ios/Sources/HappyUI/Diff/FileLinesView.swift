@@ -3,6 +3,7 @@ import Foundation
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The file viewer's content measured for one width and text size: each
 /// line's text, colours and wrapped height. Built away from the main
@@ -318,7 +319,7 @@ private final class FileLineRowView: UIView {
         isUserInteractionEnabled = false
         contentMode = .redraw
         addSubview(bar)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsDisplay()
         }
     }

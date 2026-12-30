@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// What a page of policy cards derives from, off the main thread.
@@ -263,7 +264,7 @@ class PolicyCardsViewController<Value: PolicyDocumentRead>: UIViewController {
             }
             await resource.start()
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _: UITraitCollection) in
+        observeTraitCollectionChanges { (self: Self, _: UITraitCollection) in
             self.updateInput()
         }
         headerWatch = session.watchHeader { [weak self] state in
@@ -288,7 +289,7 @@ class PolicyCardsViewController<Value: PolicyDocumentRead>: UIViewController {
         input.query = searchController?.searchBar.text ?? ""
         input.width = list.contentWidth
         input.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

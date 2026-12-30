@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Who else looks at a conversation or Surface, in its header
 /// (`ViewersBarItem`): one fixed-width slot, so the header is laid out the
@@ -70,7 +71,7 @@ final class ViewersSlotView: UIButton {
         menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] done in done(self?.menuItems() ?? []) }])
         session.viewerPeople.watch(self) { [weak self] in self?.peopleChanged() }
         NotificationCenter.default.addObserver(self, selector: #selector(foregrounded), name: UIApplication.willEnterForegroundNotification, object: nil)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             for face in self.faces.values { face.groundChanged() }
             self.more.layer.borderColor = self.ground.resolvedColor(with: self.traitCollection).cgColor
         }

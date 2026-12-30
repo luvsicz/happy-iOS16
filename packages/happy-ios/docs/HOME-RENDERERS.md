@@ -1,9 +1,10 @@
 # Home list
 
-The native app requires iOS 26. `Package.swift` and
-`project.yml` declare that minimum. UltraView is a direct, iOS-only SwiftPM
-dependency pinned to `2c2e35147b42f4e88edde4ec1ec36e53eaf27d1c`; its pre-1.0
-API changes frequently. Portable core and layout code still supports Linux.
+The upstream native app targets iOS 26. The `codex/ios16.6.1-compat` branch
+lowers the app target to iOS 16 and applies
+[`compat/ultraview-ios16.patch`](../compat/ultraview-ios16.patch) to its pinned
+UltraView dependency during CI builds. Its pre-1.0 API changes frequently.
+Portable core and layout code still supports Linux.
 The same dependency draws both [chat lists](CHAT-RENDERERS.md).
 
 The legacy Home list (`SessionListViewController`, flat or grouped by

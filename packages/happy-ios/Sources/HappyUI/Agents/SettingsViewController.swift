@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 
 /// V2 settings, pushed from the picture in either home's header,
 /// laid out as Telegram's settings are (its techniques, none of its code):
@@ -209,7 +210,7 @@ final class SettingsViewController: UIViewController, UIScrollViewDelegate, UISe
         scroll.addSubview(empty)
         setUpBar()
         // Support Happy's words follow the person's text size; the row grows.
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.view.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.view.setNeedsLayout() }
         observation = context.account.observeAccounts { [weak self] _ in self?.reload() }
         offersObservation = Offers.shared.observe { [weak self] in self?.rebuild() }
         // A switch made here builds the new home in its account's language:

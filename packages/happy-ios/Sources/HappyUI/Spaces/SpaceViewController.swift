@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A Space runs only after this session has read an authorized edition.
 /// All management is native. The WebKit origin can only see its own files
@@ -50,7 +51,7 @@ final class SpaceViewController: UIViewController {
         view.addSubview(spinner)
         spinner.hidesWhenStopped = true
         spinner.startAnimating()
-        var configuration = UIButton.Configuration.glass()
+        var configuration = CompatibleVisualEffect.glassButtonConfiguration()
         configuration.cornerStyle = .capsule
         configuration.image = UIImage(systemName: "chevron.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 19, weight: .semibold))
         configuration.baseForegroundColor = .label
@@ -59,7 +60,7 @@ final class SpaceViewController: UIViewController {
         back.accessibilityIdentifier = "space-back"
         back.addAction(UIAction { [weak self] _ in self?.goBack() }, for: .touchUpInside)
         view.addSubview(back)
-        var actionsLook = UIButton.Configuration.glass()
+        var actionsLook = CompatibleVisualEffect.glassButtonConfiguration()
         actionsLook.cornerStyle = .capsule
         actionsLook.image = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
         actionsLook.baseForegroundColor = .label
@@ -197,9 +198,10 @@ final class SpaceViewController: UIViewController {
         rememberWhenVisible = true
         title = W.title
         spinner.stopAnimating()
-        var notice = UIContentUnavailableConfiguration.empty()
-        notice.text = text
-        contentUnavailableConfiguration = notice
+        setCompatibleUnavailableContent(CompatibleUnavailableContent(text: text))
+        view.bringSubviewToFront(back)
+        view.bringSubviewToFront(actions)
+        view.bringSubviewToFront(viewers)
         // Move VoiceOver off the vanished document and read the reason with
         // its way out. Don't steal focus again on each retry of the same state.
         if back.accessibilityValue != text {
@@ -211,7 +213,7 @@ final class SpaceViewController: UIViewController {
     private func read() {
         reading?.cancel()
         guard session.snapshot.references.servesSpaces else { return unavailable(W.removed) }
-        if edition == nil { contentUnavailableConfiguration = nil; spinner.startAnimating() }
+        if edition == nil { setCompatibleUnavailableContent(nil); spinner.startAnimating() }
         reading = Task { [client = session.client, id, preview, weak self] in
             var attempt = 0
             while !Task.isCancelled {
@@ -264,7 +266,7 @@ final class SpaceViewController: UIViewController {
         self.edition = edition
         updateActions()
         back.accessibilityValue = nil
-        contentUnavailableConfiguration = nil
+        setCompatibleUnavailableContent(nil)
         remember()
         // The Space's name now: a rename makes no version, whose title
         // stays the one it was made with.

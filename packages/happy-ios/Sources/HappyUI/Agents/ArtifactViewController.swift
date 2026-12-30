@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// One artifact, or one file of it a link opened. Markdown uses the
 /// conversation renderer, its pictures and recordings resolved against the
@@ -570,7 +571,7 @@ final class ArtifactViewController: UIViewController, ChatMediaProviding, NoAcce
         plannedSizes = known
         planning += 1
         let generation = planning
-        let key = ChatPlanner.Key(width: width, maxContentWidth: ContentWidth.maxWidth, environment: traitCollection.textEnvironment)
+        let key = ChatPlanner.Key(width: width, maxContentWidth: ContentWidth.maxWidth, environment: happyTextEnvironment)
         let syntax = session.syntax
         let id = "\(source.key):\(documentPath)"
         let references = references
@@ -768,7 +769,7 @@ final class ArtifactViewController: UIViewController, ChatMediaProviding, NoAcce
         guard let genUI else { return }
         let margin = MessageLayout.Metrics.marginH
         let column = GenUIPageLayout.column(width: width, maxWidth: ContentWidth.maxWidth, margin: margin)
-        let text = traitCollection.textEnvironment
+        let text = happyTextEnvironment
         if column > 0, genUIPlanned?.width != column || genUIPlanned?.text != text {
             genUIPlanned = (column, text)
             genUI.block.load(genUI.document, width: column, traits: GenUITraits(text: text, displayScale: traitCollection.displayScale), files: genUI.files, runs: genUI.runs)

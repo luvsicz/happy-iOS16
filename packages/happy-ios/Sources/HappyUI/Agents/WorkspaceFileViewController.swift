@@ -5,6 +5,7 @@ import HappyIcons
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 import UniformTypeIdentifiers
 
 /// The file a file link (`happy://agents/<id>/files/Foo.tsx#L42`) names,
@@ -97,7 +98,7 @@ final class WorkspaceFileViewController: UIViewController {
         super.viewDidLoad()
         minimalBackButton()
         navigationItem.largeTitleDisplayMode = .never
-        registerForTraitChanges([UITraitHorizontalSizeClass.self] + UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.view.setNeedsLayout()
         }
         // The file as a file of its own, as every file's bar has it: Share, Save, Copy.
@@ -231,7 +232,7 @@ final class WorkspaceFileViewController: UIViewController {
         let width = lines.readableColumn(width: lines.bounds.width, maxWidth: .greatestFiniteMagnitude)
         guard width > 0 else { return }
         let maxWidth = maxWidth
-        let text = lines.traitCollection.textEnvironment
+        let text = lines.happyTextEnvironment
         if content.content.isEmpty {
             lines.copyText = nil
             lines.show(message: Strings.FilesDetail.fileEmpty, maxWidth: maxWidth)

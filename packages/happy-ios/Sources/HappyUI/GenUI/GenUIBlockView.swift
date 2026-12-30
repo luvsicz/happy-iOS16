@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// Where a document's pictures come from: the files stored beside it.
@@ -395,7 +396,7 @@ final class GenUIBlockView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (view: GenUIBlockView, _) in view.redraw() }
+        observeTraitCollectionChanges { (view: GenUIBlockView, _) in view.redraw() }
         interaction.redraw = { [weak self] in self?.redraw() }
         interaction.onExpand = { [weak self] key in self?.expand(key) }
         interaction.onViewer = { [weak self] _, group, index in self?.openViewer(group, at: index) }

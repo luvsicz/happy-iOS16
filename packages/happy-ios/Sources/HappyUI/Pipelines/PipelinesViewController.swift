@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// Desktop's Pipelines page on a phone, opened from home's Pipelines row
@@ -109,7 +110,7 @@ final class PipelinesViewController: UIViewController {
                 return true
             }
         })
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         headerWatch = session.watchHeader { [weak self] state in
@@ -149,7 +150,7 @@ final class PipelinesViewController: UIViewController {
         var input = PipelineListInput()
         input.width = list.contentWidth
         input.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

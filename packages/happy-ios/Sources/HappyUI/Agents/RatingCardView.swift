@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// One question, one animated scene, and two choices.
 @MainActor
@@ -29,7 +30,7 @@ final class RatingCardView: UIView {
         gradient.locations = [0, 0.48, 1]
         sparkles.forEach { layer.addSublayer($0) }
         updateGradient()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (view: RatingCardView, _) in view.updateGradient() }
+        observeTraitCollectionChanges { (view: RatingCardView, _) in view.updateGradient() }
         addSubview(boba)
         title.text = Strings.Rating.title
         title.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: Fonts.ui(.bold, size: 25))
@@ -140,7 +141,7 @@ final class RatingChoiceViewController: UIViewController, UIScrollViewDelegate {
         view.addSubview(scroll)
         scroll.addSubview(card)
         card.onChoice = { [weak self] affirmative in self?.close(affirmative: affirmative) }
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.view.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.view.setNeedsLayout() }
     }
 
     override func viewDidLayoutSubviews() {

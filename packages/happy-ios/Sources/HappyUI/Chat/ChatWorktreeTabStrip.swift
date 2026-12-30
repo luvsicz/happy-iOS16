@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// WorktreeTabStrip.tsx: grouped by project, a chat is one tab of its
 /// checkout, and this is where the checkout's other chats are reached. It
@@ -109,11 +110,11 @@ final class ChatWorktreeTabStrip: UIView {
         addButton.addTarget(self, action: #selector(add), for: .touchUpInside)
         clip.addSubview(addButton)
         applyMaterial()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyMaterial()
         }
-        traitOverrides.followsTextSize = true
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        happyFollowsTextSize = true
+        observeTraitCollectionChanges { (self: Self, _) in
             self.measureNames()
         }
     }
@@ -297,7 +298,7 @@ final class ChatWorktreeTabStrip: UIView {
             dot.isUserInteractionEnabled = false
             addSubview(dot)
             isAccessibilityElement = true
-            registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+            observeTraitCollectionChanges { (self: Self, _) in
                 self.applySelection()
             }
         }

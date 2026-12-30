@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// UltraView calls this value on its display queue. It owns no views,
@@ -160,7 +161,7 @@ private final class HomeUltraRowView: ListRowView, UIGestureRecognizerDelegate {
         tap.delegate = self; long.delegate = self
         addGestureRecognizer(tap); addGestureRecognizer(long)
         applyRow()
-        registerForTraitChanges([SidebarColumnTrait.self]) { (self: Self, _) in self.applyRow() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyRow() }
     }
 
     @available(*, unavailable)
@@ -195,7 +196,7 @@ private final class HomeUltraRowView: ListRowView, UIGestureRecognizerDelegate {
     private func applyRow() {
         // The page, then the row's part of its card over it. As the iPad's
         // sidebar there is no page: the system's sidebar shows through.
-        let page = plan.background.flatMap { traitCollection.isSidebarColumn && Self.grounds.contains($0) ? nil : $0 }
+        let page = plan.background.flatMap { happyIsSidebarColumn && Self.grounds.contains($0) ? nil : $0 }
         if let card = plan.card {
             backgroundColor = page.map(plan.resolved)
             background.backgroundColor = plan.resolved(card.color)

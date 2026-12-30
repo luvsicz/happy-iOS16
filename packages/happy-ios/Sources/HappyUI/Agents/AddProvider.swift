@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Adding one provider to `destination` (ONBOARDING-API §2–5). A key or a
 /// setup token is typed into a secure field, sent once, and kept nowhere
@@ -178,7 +179,7 @@ class ProviderSignInViewController: UIViewController {
     }
 
     func button(_ title: String, prominent: Bool = false, id: String, action: @escaping () -> Void) -> UIButton {
-        let button = UIButton(configuration: prominent ? .prominentGlass() : .glass())
+        let button = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration(prominent: prominent))
         button.configuration?.title = title
         button.accessibilityIdentifier = id
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)

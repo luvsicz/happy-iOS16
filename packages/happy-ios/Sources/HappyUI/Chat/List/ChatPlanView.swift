@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Draws a `ChatRowPlan` with a pool of plain views (boxes, text, icons)
 /// it reuses from plan to plan: a list row, the footer past the newest
@@ -92,7 +93,7 @@ final class ChatPlanView: UIView {
         super.init(frame: frame)
         backgroundColor = .clear
         // CGColor borders don't follow the appearance by themselves.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             guard let plan = self.plan else { return }
             self.plan = nil
             self.apply(plan)
@@ -580,7 +581,9 @@ final class ChatScrollerView: UIScrollView {
         // veiled the table or code once it came back down into view. The
         // list's own edge shades it under the bar.
         if #available(iOS 26.0, *) {
-            for edge in [topEdgeEffect, leftEdgeEffect, bottomEdgeEffect, rightEdgeEffect] { edge.isHidden = true }
+            if #available(iOS 26.0, *) {
+                for edge in [topEdgeEffect, leftEdgeEffect, bottomEdgeEffect, rightEdgeEffect] { edge.isHidden = true }
+            }
         }
         addSubview(content)
     }

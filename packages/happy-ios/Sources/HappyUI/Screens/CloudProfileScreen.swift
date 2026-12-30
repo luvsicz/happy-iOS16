@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Create your profile, as agreed with desktop: a Happy Cloud member's name
 /// and picture, asked once, before a server that has neither opens. The
@@ -240,7 +241,7 @@ final class CloudPictureSlot: NSObject {
         button.addTarget(self, action: #selector(pick), for: .touchUpInside)
         for subview in [avatar, badge, button] { screen.scroll.addSubview(subview) }
         applyColors()
-        screen.registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { [weak self] (_: UIViewController, _) in self?.applyColors() }
+        screen.observeTraitCollectionChanges { [weak self] (_: UIViewController, _) in self?.applyColors() }
         show()
     }
 

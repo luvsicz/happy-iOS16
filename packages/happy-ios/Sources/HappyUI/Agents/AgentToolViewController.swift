@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// One Happy Agent tool call on its own screen (desktop's
 /// `ToolCallPreview`, opened): what kind of call it was and how it stands,
@@ -70,10 +71,10 @@ final class AgentToolViewController: UIViewController, UIScrollViewDelegate, UIG
         navigationItem.largeTitleDisplayMode = .never
         titleView.titleLabel.decoration = MessageDetailViewController.truncatingMiddle
         titleView.titleLabel.accessibilityTraits = .header
-        titleView.traitOverrides.followsTextSize = true
+        titleView.happyFollowsTextSize = true
         navigationItem.titleView = titleView
         updateTitleTextSize()
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateTitleTextSize()
             self.view.setNeedsLayout()
         }
@@ -94,7 +95,7 @@ final class AgentToolViewController: UIViewController, UIScrollViewDelegate, UIG
         super.viewDidLayoutSubviews()
         scrollView.frame = view.bounds
         placeCanvas()
-        let text = view.traitCollection.textEnvironment
+        let text = view.happyTextEnvironment
         if contentFrame.width != lastLayoutWidth || text != lastLayoutText {
             lastLayoutWidth = contentFrame.width
             lastLayoutText = text
@@ -152,7 +153,7 @@ final class AgentToolViewController: UIViewController, UIScrollViewDelegate, UIG
     }
 
     private func updateTitleTextSize() {
-        titleView.traitOverrides.preferredContentSizeCategory = traitCollection.preferredContentSizeCategory
+        titleView.happyPreferredContentSizeCategory = traitCollection.preferredContentSizeCategory
     }
 
     // MARK: Measuring
@@ -176,7 +177,7 @@ final class AgentToolViewController: UIViewController, UIScrollViewDelegate, UIG
         measuring = true
         let input = AgentToolInput(
             callId: tool.callId, detail: detail, loading: reading != nil, focusFile: focusFile, diffExpanded: diffExpanded,
-            maxContentWidth: maxContentWidth, text: ChatRowText(environment: view.traitCollection.textEnvironment, words: .english), render: render
+            maxContentWidth: maxContentWidth, text: ChatRowText(environment: view.happyTextEnvironment, words: .english), render: render
         )
         let width = contentFrame.width
         let measurer = self.measurer
@@ -189,7 +190,7 @@ final class AgentToolViewController: UIViewController, UIScrollViewDelegate, UIG
                 scheduleMeasure()
                 return
             }
-            guard width == contentFrame.width, input.text.environment == view.traitCollection.textEnvironment, !input.render.isClosed else { return }
+            guard width == contentFrame.width, input.text.environment == view.happyTextEnvironment, !input.render.isClosed else { return }
             show(plan)
         }
     }

@@ -3,6 +3,7 @@ import Foundation
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What one FileSection shows, as its owner decided it, with its words
 /// read on the main thread: the plan is made off it, where the screens'
@@ -347,7 +348,7 @@ private final class DiffNoticesCell: UICollectionViewCell {
     func apply(_ notices: [String], frames: [CGRect], textScale: TextScale) {
         while labels.count < notices.count {
             let label = StyledLabel(style: DiffTextStyles.body, color: DiffStyle.textSecondary)
-            label.traitOverrides.followsTextSize = false
+            label.happyFollowsTextSize = false
             contentView.addSubview(label)
             labels.append(label)
         }
@@ -374,7 +375,7 @@ private final class DiffEmptyCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.traitOverrides.followsTextSize = false
+        label.happyFollowsTextSize = false
         contentView.addSubview(label)
     }
 
@@ -498,7 +499,7 @@ final class DiffFilesListView: UIView, UICollectionViewDataSource {
         collectionView.register(DiffNoticesCell.self, forCellWithReuseIdentifier: "notices")
         collectionView.register(DiffEmptyCell.self, forCellWithReuseIdentifier: "empty")
         addSubview(collectionView)
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayout()
         }
     }
@@ -547,7 +548,7 @@ final class DiffFilesListView: UIView, UICollectionViewDataSource {
     override func layoutSubviews() {
         super.layoutSubviews()
         collectionView.frame = bounds
-        if columnWidth != measuredWidth || traitCollection.textEnvironment != measuredText { remeasure() }
+        if columnWidth != measuredWidth || happyTextEnvironment != measuredText { remeasure() }
     }
 
     private func collapsed(_ item: DiffFileItem) -> Bool {
@@ -572,7 +573,7 @@ final class DiffFilesListView: UIView, UICollectionViewDataSource {
     private func remeasure() {
         let width = columnWidth
         guard width > 0 else { return }
-        let text = traitCollection.textEnvironment
+        let text = happyTextEnvironment
         measuredWidth = width
         measuredText = text
         generation += 1

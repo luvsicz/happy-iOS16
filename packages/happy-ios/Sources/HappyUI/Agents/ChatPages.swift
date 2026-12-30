@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The pages of an agent chat on a phone, desktop's chat and the views of
 /// its side panel side by side: the transcript, what the agent is doing,
@@ -207,7 +208,7 @@ final class ChatPagesTabBar: UIView {
         dot.isHidden = true
         glass.contentView.addSubview(dot)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.ink() }
+        observeTraitCollectionChanges { (self: Self, _) in self.ink() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -400,12 +401,12 @@ final class ChatActivityViewController: UITableViewController {
     }
 
     private func applyEmpty() {
-        guard sections.isEmpty else { return contentUnavailableConfiguration = nil }
-        var empty = UIContentUnavailableConfiguration.empty()
-        empty.image = .icon(ChatPage.activity.icon, size: 40)
-        empty.text = Strings.ChatPages.nothingYet
-        empty.secondaryText = Strings.ChatPages.activityHint
-        contentUnavailableConfiguration = empty
+        guard sections.isEmpty else { return setCompatibleUnavailableContent(nil) }
+        setCompatibleUnavailableContent(CompatibleUnavailableContent(
+            image: .icon(ChatPage.activity.icon, size: 40),
+            text: Strings.ChatPages.nothingYet,
+            secondaryText: Strings.ChatPages.activityHint
+        ))
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -509,11 +510,11 @@ final class ChatBrowserPlaceholderViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(Palette.groupedBackground)
-        var empty = UIContentUnavailableConfiguration.empty()
-        empty.image = .icon(ChatPage.browser.icon, size: 40)
-        empty.text = Strings.ChatPages.noPage
-        empty.secondaryText = Strings.ChatPages.browserHint
-        contentUnavailableConfiguration = empty
+        setCompatibleUnavailableContent(CompatibleUnavailableContent(
+            image: .icon(ChatPage.browser.icon, size: 40),
+            text: Strings.ChatPages.noPage,
+            secondaryText: Strings.ChatPages.browserHint
+        ))
     }
 }
 

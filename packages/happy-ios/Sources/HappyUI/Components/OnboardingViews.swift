@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Draws the "Happy / Engineering" wordmark from its vector outlines.
 public final class WordmarkView: UIView {
@@ -13,7 +14,7 @@ public final class WordmarkView: UIView {
         isAccessibilityElement = true
         accessibilityLabel = "Happy Engineering"
         accessibilityTraits = .image
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsDisplay()
         }
     }
@@ -119,7 +120,7 @@ public final class NavigationTitleView: UIView {
         self.title = title
         self.subtitle = subtitle
         apply()
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.fitTextSize()
         }
     }
@@ -136,7 +137,7 @@ public final class NavigationTitleView: UIView {
     /// at a new size (OnboardingHeader's and Header.tsx's titles scale, in a
     /// header that keeps its height).
     private func fitTextSize() {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return }
         textScale = scale
         titleLabel.updateTraitsIfNeeded()

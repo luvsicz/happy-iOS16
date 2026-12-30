@@ -4,6 +4,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// DiffFileHeader.tsx's content, measured.
 struct DiffHeaderPlan: @unchecked Sendable {
@@ -141,7 +142,7 @@ final class DiffImagePanesView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = UIColor(DiffStyle.surface)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayout()
         }
     }
@@ -158,7 +159,7 @@ final class DiffImagePanesView: UIView {
         self.layout = layout
         while labels.count < sides.count {
             let label = StyledLabel(style: DiffTextStyles.imageLabel, color: DiffStyle.textSecondary, lines: 1)
-            label.traitOverrides.followsTextSize = false
+            label.happyFollowsTextSize = false
             let box = UIView()
             box.backgroundColor = UIColor(DiffStyle.hunkBackground)
             box.layer.borderWidth = DiffImageLayout.Metrics.boxBorder

@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What's New laid out off the main thread (AGENTS.md rule 8): every
 /// release's title, summary line, paragraphs and bullets laid out by TextKit
@@ -301,7 +302,7 @@ final class ChangelogEntryView: UIView {
         addSubview(card)
         addGestureRecognizer(tap)
         addGestureRecognizer(hold)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.rasterize()
         }
     }

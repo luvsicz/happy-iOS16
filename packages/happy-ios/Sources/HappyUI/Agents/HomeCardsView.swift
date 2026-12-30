@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The server's home cards over new work's composer (`HomeCardsLayout`), in
 /// the kind's picture and note's place: a greeting over a stack, the first
@@ -316,7 +317,7 @@ final class HomeCardView: UIView {
         view.layer.cornerCurve = .continuous
         view.layer.borderWidth = 1
         view.layer.borderColor = UIColor(Palette.itemDivider).cgColor
-        view.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: UIView, _) in
+        view.observeTraitCollectionChanges { (view: UIView, _) in
             view.layer.borderColor = UIColor(Palette.itemDivider).resolvedColor(with: view.traitCollection).cgColor
         }
     }

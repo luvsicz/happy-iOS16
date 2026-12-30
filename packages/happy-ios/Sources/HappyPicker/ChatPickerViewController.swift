@@ -74,13 +74,13 @@ public final class ChatPickerViewController: UIViewController, UITableViewDataSo
         nothing.textAlignment = .center
         nothing.numberOfLines = 0
         nothing.accessibilityIdentifier = "chat-picker-nothing"
-        setContentScrollView(table, for: .top)
+        if #available(iOS 18.0, *) { setContentScrollView(table, for: .top) }
         if !actions.isEmpty { makeHeader() } else { makeSearch() }
         let cancel = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.close() })
         cancel.accessibilityIdentifier = "chat-picker-cancel"
         navigationItem.leftBarButtonItem = cancel
         applyTextSize()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.applyTextSize() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyTextSize() }
         reload()
     }
 

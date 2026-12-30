@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The options the agent waits on, as one block of the transcript under its
 /// words (`OnboardingChatLayout.choices`): those with a picture as square
@@ -86,7 +87,7 @@ final class OnboardingChoicesView: UIView {
             confirm.onTap = { [weak self] in self?.confirmed() }
             addSubview(confirm)
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.mark(animated: false) }
+        observeTraitCollectionChanges { (self: Self, _) in self.mark(animated: false) }
         mark(animated: false)
     }
 

@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 extension ChatTextStyle {
     /// `font` where text is drawn in `environment`: at its text size, or
@@ -547,7 +548,7 @@ class ChatTextView: UIView {
         isAccessibilityElement = true
         accessibilityTraits = .staticText
         // Dynamic colours resolve when drawn.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsDisplay()
         }
     }
@@ -596,7 +597,7 @@ final class ChatTiledTextView: ChatTextView {
         }
         layer.drawsAsynchronously = false
         drawn.traits = traitCollection
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.drawn.traits = self.traitCollection
             self.retile()
         }
@@ -673,7 +674,7 @@ final class ChatOffMainTextView: ChatTextView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         // Another appearance: drawn again at once, with the rest of the screen.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.forget()
         }
     }

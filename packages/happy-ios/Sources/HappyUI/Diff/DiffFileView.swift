@@ -3,6 +3,7 @@ import Foundation
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// DiffFileView.tsx's props, less the callbacks.
 struct DiffViewOptions: Equatable, Sendable {
@@ -156,7 +157,7 @@ final class DiffFileView: UIView, UIScrollViewDelegate, UIGestureRecognizerDeleg
         longPress.isEnabled = false
         canvas.addGestureRecognizer(longPress)
         addInteraction(editMenu)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.redrawRows()
         }
     }
@@ -601,7 +602,7 @@ final class DiffShowMoreBar: UIControl {
         border.backgroundColor = UIColor(DiffStyle.divider)
         border.isUserInteractionEnabled = false
         label.isUserInteractionEnabled = false
-        label.traitOverrides.followsTextSize = false
+        label.happyFollowsTextSize = false
         spinner.color = UIColor(DiffStyle.hunkText)
         spinner.isHidden = true
         spinner.isUserInteractionEnabled = false

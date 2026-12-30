@@ -6,7 +6,7 @@ import PackageDescription
 // dist/HappyCallsCoreFFI.xcframework (not committed), and its generated Swift bindings.
 let package = Package(
     name: "HappyCallsCore",
-    platforms: [.iOS(.v26), .macOS(.v14)],
+    platforms: [.iOS(.v16), .macOS(.v14)],
     products: [.library(name: "HappyCallsCore", targets: ["HappyCallsCore"])],
     targets: [
         .binaryTarget(name: "HappyCallsCoreFFI", path: "dist/HappyCallsCoreFFI.xcframework"),

@@ -1,13 +1,14 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// "Deleted “Milk” · Undo": a glass capsule over the bottom of the list
 /// for a few seconds after a delete (`TodoToastLayout`). A later delete
 /// takes its place; the undo goes with it.
 @MainActor
 final class TodoUndoBar: UIView {
-    private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    private let glass = UIVisualEffectView(effect: CompatibleVisualEffect.glass())
     private let label = UILabel()
     let button = UIButton(type: .system)
     private var undo: (() -> Void)?

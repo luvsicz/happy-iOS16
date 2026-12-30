@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// A status pill as an activity's: its words (the agent's, else the
 /// state's), its glyph when it named one, in its state's tone.
@@ -19,7 +20,7 @@ final class AutomatonPillView: UIView {
         addSubview(label)
         layer.cornerCurve = .continuous
         isAccessibilityElement = true
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.applyTone() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyTone() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -101,7 +102,7 @@ final class AutomatonCardView: UIView {
         layer.cornerCurve = .continuous
         layer.borderWidth = 1
         applyBorder()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.applyBorder() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyBorder() }
         name.font = Fonts.ui(.semiBold, size: 17)
         name.textColor = UIColor(Palette.text)
         title.font = Fonts.ui(.semiBold, size: 15)

@@ -131,7 +131,7 @@ public final class ShareViewController: UIViewController, UINavigationController
         AppLocalization.use(await TranslationCatalog.load(code))
         let theme = snapshot?.theme.flatMap(ThemeSettings.theme)
         ActiveTheme.current = theme
-        traitOverrides[ThemeTrait.self] = theme
+        happyTheme = theme
         overrideUserInterfaceStyle = switch theme?.base {
         case .dark?: .dark
         case .light?: .light

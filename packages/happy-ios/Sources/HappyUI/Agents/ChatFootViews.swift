@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's way back to the newest message (`.happy-message-list__jump`):
 /// a small secondary circle with the arrow down, its hairline and soft
@@ -55,7 +56,7 @@ final class ChatJumpButton: UIControl {
         accessibilityIdentifier = "jump-latest"
         accessibilityValue = Strings.jumpIdle
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

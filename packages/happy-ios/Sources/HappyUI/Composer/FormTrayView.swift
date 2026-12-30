@@ -5,6 +5,7 @@ import HappyLayout
 import HappyWire
 import UltraView
 import UIKit
+import HappyDrawing
 
 /// The answer to a form from the tray: the submit element, every field's
 /// value, a secret form's value; what the server made of it.
@@ -403,7 +404,7 @@ final class FormCardView: UIView {
         fallback.onPick = { [weak self] action in self?.answerFallback(action) }
         surface.addSubview(fallback)
         applyAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyAppearance() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyAppearance() }
     }
 
     @available(*, unavailable)
@@ -791,7 +792,7 @@ private final class FormActionButton: UIControl {
         accessibilityTraits = .button
         accessibilityLabel = action.label
         restyle()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.restyle() }
+        observeTraitCollectionChanges { (self: Self, _) in self.restyle() }
     }
 
     @available(*, unavailable)

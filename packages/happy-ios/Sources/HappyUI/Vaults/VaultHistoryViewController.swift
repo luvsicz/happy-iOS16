@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// What an entry's history slots derive from.
@@ -107,7 +108,7 @@ final class VaultHistoryViewController: UIViewController {
             }
         }
         read()
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
     }
@@ -170,7 +171,7 @@ final class VaultHistoryViewController: UIViewController {
         var input = VaultHistoryInput(entry: entry, words: .current)
         input.width = list.contentWidth
         input.maxWidth = list.maxWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

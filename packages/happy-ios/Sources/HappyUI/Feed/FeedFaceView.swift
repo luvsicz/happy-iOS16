@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A face over a Feed row (`FeedListItems.faceKind`, `.actorKind`): a mark
 /// as home draws it, a picture over its ThumbHash, a placeholder, Happy's
@@ -35,7 +36,7 @@ final class FeedFaceView: UIView {
         seedling.isHidden = true
         addSubview(seedling)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         guard case .mark(let mark, _) = face else { return }
         switch mark {
         case .none:

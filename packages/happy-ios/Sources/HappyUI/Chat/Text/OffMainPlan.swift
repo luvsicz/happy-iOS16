@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyCore
 import UIKit
+import HappyDrawing
 
 /// A view's text measured and laid out off the main thread (AGENTS.md rule
 /// 8), as NoSessionsView's is: the view says on main what it shows, at what
@@ -88,15 +89,4 @@ final class OffMainPlan<Input: Equatable & Sendable, Plan: Sendable> {
     }
 }
 
-extension UITraitCollection {
-    /// What a view's text is measured and drawn in: the person's text size
-    /// where it follows it (`FollowsTextSize`), the designed size
-    /// elsewhere, on this screen's pixels either way.
-    @MainActor
-    var measuredTextEnvironment: TextEnvironment {
-        var text = TextEnvironment(self)
-        if !self[FollowsTextSize.self] { text.scale = .standard }
-        return text
-    }
-}
 #endif

@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 
 /// app/(app)/session/[id]/file.tsx: one file of the session, as its
 /// uncommitted diff or its syntax-coloured text. A revisit draws the last
@@ -115,7 +116,7 @@ final class SessionFileViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        registerForTraitChanges([UITraitHorizontalSizeClass.self] + UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.view.setNeedsLayout()
         }
         updateMode()
@@ -325,7 +326,7 @@ final class SessionFileViewController: UIViewController {
         let width = lines.readableColumn(width: lines.bounds.width, maxWidth: .greatestFiniteMagnitude)
         guard width > 0 else { return }
         let maxWidth = maxWidth
-        let text = lines.traitCollection.textEnvironment
+        let text = lines.happyTextEnvironment
         let source: FileLinesPlan.Source
         switch FileViewer.Body(mode: mode, diff: diff, content: content) {
         case .diff:

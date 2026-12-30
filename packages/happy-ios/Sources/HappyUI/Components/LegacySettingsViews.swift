@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 // The pieces the settings pages are built from, beyond Item and ItemGroup.
 // Each measures itself and applies a layout from HappyLayout.
@@ -22,7 +23,7 @@ public final class SettingsHeaderView: UIView {
         addSubview(card)
         card.addSubview(logoView)
         updateAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateAppearance()
         }
     }
@@ -104,7 +105,7 @@ public final class SettingsProfileHeaderView: UIView {
         }
         apply()
         updateBorder()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateBorder()
         }
     }
@@ -290,7 +291,7 @@ public final class BubblePreviewView: UIView {
             addSubview(line)
         }
         apply()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.apply()
         }
     }
@@ -544,7 +545,7 @@ public final class ChangelogTitleView: UIView {
         isAccessibilityElement = true
         accessibilityLabel = title
         accessibilityTraits = .header
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.fitTextSize()
         }
     }
@@ -560,7 +561,7 @@ public final class ChangelogTitleView: UIView {
     /// The title grows with the text size; the picture keeps its 40pt.
     /// Fitted again in the bar, which keeps its height.
     private func fitTextSize() {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return }
         textScale = scale
         label.updateTraitsIfNeeded()

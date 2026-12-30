@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// AgentInputAutocomplete.tsx on iOS: the suggestions on frosted glass
 /// (24pt corners, a hairline rim, glass.shadow 0/16 radius 36), 48pt rows,
@@ -71,7 +72,7 @@ final class ComposerSuggestionListView: UIView {
         scrollView.delaysContentTouches = false
         surface.addSubview(scrollView)
         applyAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyAppearance()
         }
     }
@@ -219,10 +220,10 @@ final class ComposerSuggestionRowView: UIControl {
         pictureView.layer.cornerRadius = ComposerSuggestionRowLayout.Metrics.iconSize / 2
         isAccessibilityElement = true
         accessibilityTraits = .button
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyContent()
         }
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.syncTextSize()
         }
     }
@@ -243,7 +244,7 @@ final class ComposerSuggestionRowView: UIControl {
     /// Draws again when the text size here moved; true if it did.
     @discardableResult
     private func syncTextSize() -> Bool {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return false }
         textScale = scale
         applyContent()
@@ -261,7 +262,7 @@ final class ComposerSuggestionRowView: UIControl {
     }
 
     private func applyContent() {
-        textScale = traitCollection.textEnvironment?.scale
+        textScale = happyTextEnvironment?.scale
         applyBackground()
         iconCircle.backgroundColor = UIColor(Palette.surfaceHigh)
         // Only a person without a picture wears a placeholder.

@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 import UltraList
 
 enum MessagingScreens {
@@ -368,7 +369,7 @@ final class ChannelViewController: UIViewController, AgentInputCardDelegate, Gen
             await feed.setMe(me)
             await feed.start()
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.replan()
         }
         NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
@@ -660,7 +661,7 @@ final class ChannelViewController: UIViewController, AgentInputCardDelegate, Gen
     }
 
     private var planKey: ChatPlanner.Key {
-        var key = ChatPlanner.Key(width: transcriptWidth, maxContentWidth: ContentWidth.maxWidth, environment: traitCollection.textEnvironment)
+        var key = ChatPlanner.Key(width: transcriptWidth, maxContentWidth: ContentWidth.maxWidth, environment: happyTextEnvironment)
         key.people = ChannelChat.people(people, me: session.home.userId, showsAuthors: joined.map { MessagingRules.showsAuthors($0.channel) } ?? true, agent: channelAgent)
         key.references = references
         key.server = HappyCloud.serverName(session.server)
@@ -914,7 +915,7 @@ final class ChannelViewController: UIViewController, AgentInputCardDelegate, Gen
         // it; its foot is the composer's edge.
         if wallpaper.frame != view.bounds { wallpaper.frame = view.bounds }
         if transcript.frame != view.bounds { transcript.frame = view.bounds }
-        transcript.followBudget = ChatFollow.budget(body: ChatTextStyles.text, scale: traitCollection.textEnvironment?.scale ?? .standard)
+        transcript.followBudget = ChatFollow.budget(body: ChatTextStyles.text, scale: happyTextEnvironment?.scale ?? .standard)
         // The call strip stands under the header; the transcript starts under it.
         var listTop = view.safeAreaInsets.top
         if !calls.strip.isHidden {

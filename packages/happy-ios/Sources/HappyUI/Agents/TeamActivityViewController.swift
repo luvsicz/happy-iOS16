@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Settings › Usage on a server whose health says `memberActivity`, as
 /// desktop's team calendar, simply: four numbers for today and this week,
@@ -100,7 +101,7 @@ final class TeamActivityViewController: UIViewController {
         }
         view.addSubview(spinner)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         show()
     }
 
@@ -333,7 +334,7 @@ final class ActivityMonthView: UIView {
         backgroundColor = .clear
         contentMode = .redraw
         isAccessibilityElement = true
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.setNeedsDisplay() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsDisplay() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

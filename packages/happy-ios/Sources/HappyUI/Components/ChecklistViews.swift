@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// components/onboarding/TerminalBlock.tsx: shell lines in the website's
 /// terminal colours, dark in both appearances. Every line can be selected
@@ -89,7 +90,7 @@ final class TerminalLineView: UITextView, UITextViewDelegate {
         delegate = self
         // VoiceOver reads the command, not the prompt.
         if case .command(let command) = line { accessibilityLabel = command }
-        registerForTraitChanges(UIView.textSizeTraits, action: #selector(textSizeChanged))
+        observeTraitCollectionChanges { (owner: Self, _) in owner.textSizeChanged() }
     }
 
     @available(*, unavailable)
@@ -115,7 +116,7 @@ final class TerminalLineView: UITextView, UITextViewDelegate {
     /// Draws again when the text size here changed; true when it did.
     @discardableResult
     private func syncTextSize() -> Bool {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return false }
         textScale = scale
         render()

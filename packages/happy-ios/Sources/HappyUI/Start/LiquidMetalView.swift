@@ -38,6 +38,7 @@
 import Metal
 import QuartzCore
 import UIKit
+import HappyDrawing
 
 /// A mark in Paper's Liquid Metal: chrome stripes that flow over it,
 /// bending at its edges. It fills the view's square (a wider or taller view
@@ -121,7 +122,7 @@ final class LiquidMetalView: UIView {
         for name in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification, ShaderMotion.changed] {
             center.addObserver(self, selector: #selector(updateLink), name: name, object: nil)
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.render()
             self.fallback?.backgroundColor = self.fallbackColor.resolvedColor(with: self.traitCollection).cgColor
         }

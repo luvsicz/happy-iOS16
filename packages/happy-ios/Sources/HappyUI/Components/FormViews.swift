@@ -3,6 +3,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The custom server form from app/(app)/server.tsx, laid out by
 /// `ServerFormLayout`. The controller owns the logic and sets the state.
@@ -55,7 +56,7 @@ public final class ServerFormView: UIView {
         }
         // Assignments in a class's own initializer skip didSet.
         apply()
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyInputStyle()
             self.setNeedsLayoutUpTheTree()
         }
@@ -69,7 +70,7 @@ public final class ServerFormView: UIView {
     /// The field's text, as RN's TextInput draws it: at the person's text
     /// size where the screen follows it.
     private var inputStyle: TextStyle {
-        traitCollection.textEnvironment.map { TextStyles.serverInput.scaled($0.scale) } ?? TextStyles.serverInput
+        happyTextEnvironment.map { TextStyles.serverInput.scaled($0.scale) } ?? TextStyles.serverInput
     }
 
     private func applyInputStyle() {

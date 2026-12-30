@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// LongPressCopyable's CopyMenu: one "Copy" item in a small card over the
 /// message, laid over the whole window; a tap anywhere else closes it.
@@ -50,7 +51,7 @@ final class ChatCopyMenu: UIView {
         item.addTarget(self, action: #selector(copyText), for: .touchUpInside)
         card.addSubview(item)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }

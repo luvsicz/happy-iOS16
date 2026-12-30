@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// An automaton's canvas: the dotted grid, its own card at the origin, its
 /// widgets at their grid frames and the arrows between them. Every widget,
@@ -83,7 +84,7 @@ final class AutomatonCanvasView: UIView, UIGestureRecognizerDelegate, GenUIField
         tap.addTarget(self, action: #selector(tappedAway))
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         for recognizer in [pan, pinch, doubleTap, tap] as [UIGestureRecognizer] { addGestureRecognizer(recognizer) }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             for arrow in self.arrows.values { arrow.applyColors() }
             self.grid.setNeedsDisplay()
         }

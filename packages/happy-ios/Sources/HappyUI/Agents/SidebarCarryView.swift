@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What a finger carries over the new sidebar, drawn as `SidebarCarryPose`
 /// says: one card that is a row, a short row, a small icon or a large
@@ -162,7 +163,7 @@ final class SidebarLandingView: UIView {
             content.addSubview(view)
         }
         colorBorders()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.colorBorders() }
+        observeTraitCollectionChanges { (self: Self, _) in self.colorBorders() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

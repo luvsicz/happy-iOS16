@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import SafariServices
 import UIKit
+import HappyDrawing
 
 /// Happy Cloud's onboarding chat, full screen on the gradient: the agent's
 /// bubbles (a Markdown subset: paragraphs, bold, italic, links, lists) and
@@ -246,7 +247,7 @@ final class CloudOnboardingChatViewController: CloudFullscreenViewController, Cl
         scroll.contentInsetAdjustmentBehavior = .never
         scroll.alwaysBounceVertical = true
         scroll.keyboardDismissMode = .interactive
-        scroll.topEdgeEffect.style = .soft
+        if #available(iOS 26.0, *) { scroll.topEdgeEffect.style = .soft }
         scroll.accessibilityIdentifier = "cloud-chat-transcript"
         transcript.addSubview(scroll)
         transcript.layer.mask = fade
@@ -289,7 +290,7 @@ final class CloudOnboardingChatViewController: CloudFullscreenViewController, Cl
         NotificationCenter.default.addObserver(self, selector: #selector(foregrounded), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(backgrounded), name: UIApplication.didEnterBackgroundNotification, object: nil)
         update(from: state, animated: false)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.describeDisplay()
         }
     }

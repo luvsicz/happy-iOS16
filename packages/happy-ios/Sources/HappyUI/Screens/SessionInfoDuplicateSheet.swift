@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 
 extension UIViewController {
     /// Presents happy-app's duplicate sheet for `sessionId` over self.
@@ -372,7 +373,7 @@ final class SheetLabel: UILabel {
         self.alignment = alignment
         super.init(frame: .zero)
         numberOfLines = lines
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.syncTextSize()
         }
     }
@@ -383,7 +384,7 @@ final class SheetLabel: UILabel {
     }
 
     private func syncTextSize() {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return }
         textScale = scale
         render()
@@ -582,7 +583,7 @@ private final class MaterialBlurView: UIVisualEffectView {
         self.dark = dark
         super.init(effect: nil)
         isUserInteractionEnabled = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.rebuild()
         }
     }

@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// A computer's request to be signed in (`SignInRequestLink`), read by the
 /// scanner, typed into Enter link or opened as an app link: the phone
@@ -288,7 +289,7 @@ final class ComputerSignInViewController: CloudStageViewController {
         var title = AttributedString(bearer != nil ? Text.server(serverName) : openFirst ? Text.openFirst : unlisted ? Text.unlistedServer : Text.chooseServer)
         // The step's own face, at the person's text size, as its labels are.
         let style = TextStyles.cloudProviderButton
-        title.font = (traitCollection.textEnvironment.map { style.scaled($0.scale) } ?? style).font
+        title.font = (happyTextEnvironment.map { style.scaled($0.scale) } ?? style).font
         let centred = NSMutableParagraphStyle()
         centred.alignment = .center
         title.paragraphStyle = centred

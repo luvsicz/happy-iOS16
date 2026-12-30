@@ -20,7 +20,7 @@ public final class FileIconView: UIView {
         super.init(frame: frame)
         isOpaque = false
         contentMode = .redraw
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsDisplay()
         }
     }

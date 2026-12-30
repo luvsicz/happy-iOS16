@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// The home session list on UltraList (`HomeUltraListAdapter`), in either
 /// of happy-app's layouts (SessionsListWrapper.tsx):
@@ -149,13 +150,13 @@ final class SessionListViewController: UIViewController {
         }
         // The card's flag, asked again each time the app comes back.
         NotificationCenter.default.addObserver(self, selector: #selector(refreshFlags), name: UIApplication.didBecomeActiveNotification, object: nil)
-        registerForTraitChanges([UITraitDisplayScale.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.requestTextEnvironment()
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.updateUltraList() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateUltraList() }
         // As the iPad's sidebar the rows stand on the system's sidebar.
-        registerForTraitChanges([SidebarColumnTrait.self]) { (self: Self, _) in self.ultraList.clearsGround = self.traitCollection.isSidebarColumn }
-        ultraList.clearsGround = traitCollection.isSidebarColumn
+        observeTraitCollectionChanges { (self: Self, _) in self.ultraList.clearsGround = self.happyIsSidebarColumn }
+        ultraList.clearsGround = happyIsSidebarColumn
         // The rows come in with the first text environment.
         requestTextEnvironment()
         updateBanners()

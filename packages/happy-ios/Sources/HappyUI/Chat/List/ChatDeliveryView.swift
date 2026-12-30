@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The mark at the foot of a person's own bubble, after its time: the
 /// clock while it is on its way, one check when it arrived, two when the
@@ -159,7 +160,7 @@ final class ChatDeliveryView: UIView {
         applyScale()
         // The display's own scale, read again when the view moves to
         // another display (an iPhone Duo's two have their own).
-        registerForTraitChanges([UITraitDisplayScale.self]) { (self: Self, _) in self.applyScale() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyScale() }
         sent.path = Self.fullCheck
         read.path = Self.partialCheck
         clockFrame.path = Self.clockFrame

@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// Desktop's Handbook page on a phone, where the server keeps a handbook
@@ -53,7 +54,7 @@ final class HandbookViewController: UIViewController, UISearchResultsUpdating {
     deinit {
         following?.cancel()
         pipeline?.cancel()
-        let resource = resource
+        let (resource, engine) = (resource, session.engine)
         Task { await resource.stop() }
     }
 
@@ -94,7 +95,11 @@ final class HandbookViewController: UIViewController, UISearchResultsUpdating {
             }
             await resource.start()
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        Task { [weak pipeline] in
+            let users = await engine.teammates()
+            pipeline?.update { $0.users = users }
+        }
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         headerWatch = session.watchHeader { [weak self] state in
@@ -121,7 +126,7 @@ final class HandbookViewController: UIViewController, UISearchResultsUpdating {
         input.query = searchController.searchBar.text ?? ""
         input.width = list.contentWidth
         input.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

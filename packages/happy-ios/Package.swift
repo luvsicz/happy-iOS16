@@ -41,7 +41,7 @@ let package = Package(
     name: "HappyIOS",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v26),
+        .iOS(.v16),
         .macOS(.v14),
     ],
     products: [
@@ -61,9 +61,9 @@ let package = Package(
         // Official WebRTC voice transport; microphone, speaker and echo
         // cancellation use the same ElevenLabs conversation JWT as happy-app.
         .package(url: "https://github.com/elevenlabs/elevenlabs-swift-sdk.git", exact: "3.4.0"),
-        // Native Home and chat's optional renderer. Pin the pre-1.0 API used by
-        // NodeRow and the custom keyframe scroller.
-        .package(url: "https://github.com/slopus/ultraview.git", revision: "8956a95f11c47863bc5c52257a59a5a086326d5e"),
+        // Native Home and chat's optional renderer. The compatibility workflow
+        // patches this pinned checkout after SwiftPM resolves it.
+        .package(url: "https://github.com/slopus/ultraview.git", revision: "ef2c300584ed770a8d1a47a0f56c087f746762c4"),
         .package(url: "https://github.com/slopus/tailcat-swift.git", revision: "98ab07701e7d420b9ee3e0bc452100b830dfb0ae"),
         // The state pictures (`StateSceneView`), desktop's Lottie scenes.
         // lottie-spm is Lottie's prebuilt xcframework, so it adds no source

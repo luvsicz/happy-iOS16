@@ -5,6 +5,7 @@ import HappyLayout
 import HappyWire
 import QuickLook
 import UIKit
+import HappyDrawing
 
 /// One vault entry's version, previewed by what it holds
 /// (`VaultPreviewKind`): a Happy Agent's app as its live page, Markdown, pictures and
@@ -316,7 +317,7 @@ final class VaultPreviewViewController: UIViewController, QLPreviewControllerDat
         guard width > 0, plannedWidth != width else { return }
         plannedWidth = width
         let syntax = session.syntax
-        let text = lines.traitCollection.textEnvironment
+        let text = lines.happyTextEnvironment
         let source = FileLinesPlan.Source.code(linesText.text, language: linesText.language)
         let maxWidth = ContentWidth.maxWidth
         Task { [weak self, weak lines] in

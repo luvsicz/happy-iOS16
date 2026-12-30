@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What's New (app/(app)/changelog.tsx): one card per release, newest
 /// first. Opening it marks the newest one read.
@@ -98,7 +99,7 @@ public final class ChangelogViewController: UIViewController, UIScrollViewDelega
         if !changelog.latestTitle.isEmpty {
             readMarker.markViewed(changelog.latestTitle)
         }
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.view.setNeedsLayout()
         }
     }
@@ -112,7 +113,7 @@ public final class ChangelogViewController: UIViewController, UIScrollViewDelega
             size: list.bounds.size,
             safeArea: list.safeAreaInsets,
             category: list.traitCollection.preferredContentSizeCategory,
-            follows: list.traitCollection[FollowsTextSize.self],
+            follows: list.happyFollowsTextSize,
             scale: list.traitCollection.displayScale,
             content: list.contentSize
         )
@@ -144,7 +145,7 @@ public final class ChangelogViewController: UIViewController, UIScrollViewDelega
         guard let list, list.bounds.width > 0 else { return }
         let geometry = ChangelogPlan.Input(
             width: GroupedListLayout.contentWidth(size: list.bounds.size, safeArea: LayoutInsets(list.safeAreaInsets)),
-            text: list.traitCollection.measuredTextEnvironment,
+            text: list.measuredTextEnvironment,
             maxWidth: ContentWidth.maxWidth
         )
         if let requested = plans.requested, requested.geometry == geometry, !plans.isCurrent { return }

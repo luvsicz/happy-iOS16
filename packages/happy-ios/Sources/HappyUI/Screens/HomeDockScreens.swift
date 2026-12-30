@@ -4,6 +4,7 @@ import HappyIcons
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 
 /// Home's dock (HomeDock.tsx with MainView.tsx's `handleHomePromptSubmit`):
 /// the resting capsule, the composer it opens, and the start they share.
@@ -463,7 +464,7 @@ final class HomeDockFocusViewController: UIViewController {
         ])
 
         applyShadow()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyShadow()
             self.applyFlash()
         }

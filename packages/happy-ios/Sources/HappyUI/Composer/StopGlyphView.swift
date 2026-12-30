@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Stop's rounded square (`StopGlyphLayout`), filled with the tint, drawn
 /// as a vector and centred in the bounds. Give it the container's frame,
@@ -17,7 +18,7 @@ final class StopGlyphView: UIView {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         layer.addSublayer(shape)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyFill()
         }
         applyFill()

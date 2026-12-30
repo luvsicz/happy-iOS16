@@ -58,7 +58,7 @@ final class ShareAttachmentTile: UIView {
         cross.addAction(UIAction { _ in remove() }, for: .touchUpInside)
         addSubview(cross)
         applyFonts()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.applyFonts() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyFonts() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

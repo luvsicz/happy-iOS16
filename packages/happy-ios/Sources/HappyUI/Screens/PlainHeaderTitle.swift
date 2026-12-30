@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import UIKit
+import HappyDrawing
 
 extension UIViewController {
     /// Puts `view` in the bar's title slot, drawn at this screen's text
@@ -11,10 +12,10 @@ extension UIViewController {
     /// its own, and again whenever the screen's changes. Once per screen;
     /// a title view set later the same way takes the screen's size too.
     func setScaledTitleView(_ view: UIView) {
-        view.traitOverrides.followsTextSize = true
+        view.happyFollowsTextSize = true
         navigationItem.titleView = view
         applyScreenTextSizeToTitleView()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: UIViewController, _: UITraitCollection) in
+        observeTraitCollectionChanges { (controller: UIViewController, _: UITraitCollection) in
             controller.applyScreenTextSizeToTitleView()
         }
     }
@@ -25,7 +26,7 @@ extension UIViewController {
     private func applyScreenTextSizeToTitleView() {
         let category = traitCollection.preferredContentSizeCategory
         guard category != .unspecified, let view = navigationItem.titleView else { return }
-        view.traitOverrides.preferredContentSizeCategory = category
+        view.happyPreferredContentSizeCategory = category
     }
 
     /// Header.tsx's `createPlainHeader` title: an RN `<Text>` (16, semibold,

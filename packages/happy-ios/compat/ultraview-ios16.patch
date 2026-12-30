@@ -1,0 +1,279 @@
+diff --git a/Package.swift b/Package.swift
+index d829af7..463304d 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -25,2 +25,2 @@ let package = Package(
+-        .iOS(.v26),
+-        .macOS(.v26),
++        .iOS(.v16),
++        .macOS(.v14),
+@@ -36,0 +37 @@ let package = Package(
++        .package(url: "https://github.com/apple/swift-atomics.git", exact: "1.2.0"),
+@@ -38,0 +40 @@ let package = Package(
++        .target(name: "UltraSynchronization"),
+@@ -41 +43,4 @@ let package = Package(
+-            dependencies: [.product(name: "yoga", package: "yoga")]
++            dependencies: [
++                "UltraSynchronization",
++                .product(name: "yoga", package: "yoga"),
++            ]
+@@ -45 +50,4 @@ let package = Package(
+-            dependencies: ["UltraLayout"]
++            dependencies: [
++                "UltraLayout", "UltraSynchronization",
++                .product(name: "Atomics", package: "swift-atomics"),
++            ]
+@@ -49 +57 @@ let package = Package(
+-            dependencies: ["UltraLayout", "UltraCore"]
++            dependencies: ["UltraLayout", "UltraCore", "UltraSynchronization"]
+@@ -57 +65,4 @@ let package = Package(
+-            dependencies: ["UltraView"]
++            dependencies: [
++                "UltraView",
++                .product(name: "Atomics", package: "swift-atomics"),
++            ]
+diff --git a/Sources/UltraCore/Display/Drawing.swift b/Sources/UltraCore/Display/Drawing.swift
+index 26de1ac..8301ae9 100644
+--- a/Sources/UltraCore/Display/Drawing.swift
++++ b/Sources/UltraCore/Display/Drawing.swift
+@@ -2 +2 @@ import Foundation
+-import Synchronization
++import Atomics
+@@ -77 +77 @@ final class IDGenerator: Sendable {
+-    private let value = Atomic<UInt64>(0)
++    private let value = ManagedAtomic<UInt64>(0)
+diff --git a/Sources/UltraCore/Node/NodeState.swift b/Sources/UltraCore/Node/NodeState.swift
+index 3da943d..8a22c29 100644
+--- a/Sources/UltraCore/Node/NodeState.swift
++++ b/Sources/UltraCore/Node/NodeState.swift
+@@ -2 +2 @@ import Foundation
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraCore/Node/UltraNode.swift b/Sources/UltraCore/Node/UltraNode.swift
+index 8afa8d0..acafa55 100644
+--- a/Sources/UltraCore/Node/UltraNode.swift
++++ b/Sources/UltraCore/Node/UltraNode.swift
+@@ -2 +2,2 @@ import Foundation
+-import Synchronization
++import Atomics
++import UltraSynchronization
+@@ -26 +27 @@ open class UltraNode: @unchecked Sendable {
+-    let needsSync = Atomic<Bool>(true)
++    let needsSync = ManagedAtomic<Bool>(true)
+@@ -28 +29 @@ open class UltraNode: @unchecked Sendable {
+-    let descendantsNeedSync = Atomic<Bool>(false)
++    let descendantsNeedSync = ManagedAtomic<Bool>(false)
+@@ -31,2 +32,2 @@ open class UltraNode: @unchecked Sendable {
+-    let displaySentinel = Atomic<UInt64>(0)
+-    private let publishedState = Atomic<UInt8>(0)
++    let displaySentinel = ManagedAtomic<UInt64>(0)
++    private let publishedState = ManagedAtomic<UInt8>(0)
+diff --git a/Sources/UltraCore/Pipeline/Commit.swift b/Sources/UltraCore/Pipeline/Commit.swift
+index fed6195..871b1e5 100644
+--- a/Sources/UltraCore/Pipeline/Commit.swift
++++ b/Sources/UltraCore/Pipeline/Commit.swift
+@@ -3 +3 @@ import Foundation
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraCore/Pipeline/Diagnostics.swift b/Sources/UltraCore/Pipeline/Diagnostics.swift
+index 4cc1ae0..abc276f 100644
+--- a/Sources/UltraCore/Pipeline/Diagnostics.swift
++++ b/Sources/UltraCore/Pipeline/Diagnostics.swift
+@@ -2 +2 @@ import Foundation
+-import Synchronization
++import Atomics
+@@ -10,6 +10,6 @@ public final class Diagnostics: Sendable {
+-    private let passes = Atomic<Int>(0)
+-    private let passesOnMain = Atomic<Int>(0)
+-    private let measurements = Atomic<Int>(0)
+-    private let measurementsOnMain = Atomic<Int>(0)
+-    private let draws = Atomic<Int>(0)
+-    private let drawsOnMain = Atomic<Int>(0)
++    private let passes = ManagedAtomic<Int>(0)
++    private let passesOnMain = ManagedAtomic<Int>(0)
++    private let measurements = ManagedAtomic<Int>(0)
++    private let measurementsOnMain = ManagedAtomic<Int>(0)
++    private let draws = ManagedAtomic<Int>(0)
++    private let drawsOnMain = ManagedAtomic<Int>(0)
+@@ -67 +67 @@ public final class Diagnostics: Sendable {
+-    private func record(_ total: borrowing Atomic<Int>, _ onMain: borrowing Atomic<Int>, _ what: StaticString) {
++    private func record(_ total: borrowing ManagedAtomic<Int>, _ onMain: borrowing ManagedAtomic<Int>, _ what: StaticString) {
+diff --git a/Sources/UltraCore/Pipeline/ParallelWork.swift b/Sources/UltraCore/Pipeline/ParallelWork.swift
+index 57a6b23..4902f06 100644
+--- a/Sources/UltraCore/Pipeline/ParallelWork.swift
++++ b/Sources/UltraCore/Pipeline/ParallelWork.swift
+@@ -3 +3 @@ import Foundation
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraCore/Pipeline/Renderer.swift b/Sources/UltraCore/Pipeline/Renderer.swift
+index f985337..66a602e 100644
+--- a/Sources/UltraCore/Pipeline/Renderer.swift
++++ b/Sources/UltraCore/Pipeline/Renderer.swift
+@@ -3 +3,2 @@ import Foundation
+-import Synchronization
++import Atomics
++import UltraSynchronization
+@@ -67 +68 @@ final class Renderer: @unchecked Sendable {
+-    private let passScheduled = Atomic<Bool>(false)
++    private let passScheduled = ManagedAtomic<Bool>(false)
+@@ -70 +71 @@ final class Renderer: @unchecked Sendable {
+-    let passCount = Atomic<Int>(0)
++    let passCount = ManagedAtomic<Int>(0)
+diff --git a/Sources/UltraCore/UIKit/CoreTextMeasurer.swift b/Sources/UltraCore/UIKit/CoreTextMeasurer.swift
+index c244af4..4b64001 100644
+--- a/Sources/UltraCore/UIKit/CoreTextMeasurer.swift
++++ b/Sources/UltraCore/UIKit/CoreTextMeasurer.swift
+@@ -3 +3 @@ import CoreText
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraCore/UIKit/NodeHostView.swift b/Sources/UltraCore/UIKit/NodeHostView.swift
+index f2d3758..40dfb1b 100644
+--- a/Sources/UltraCore/UIKit/NodeHostView.swift
++++ b/Sources/UltraCore/UIKit/NodeHostView.swift
+@@ -3 +3 @@ import QuartzCore
+-import Synchronization
++import UltraSynchronization
+@@ -94,8 +93,0 @@ public final class NodeHostView: UIView {
+-        registerForTraitChanges([
+-            UITraitPreferredContentSizeCategory.self,
+-            UITraitUserInterfaceStyle.self,
+-            UITraitDisplayScale.self,
+-            UITraitLayoutDirection.self,
+-        ]) { (host: NodeHostView, _: UITraitCollection) in
+-            host.environmentDidChange()
+-        }
+@@ -124,0 +117,5 @@ public final class NodeHostView: UIView {
++    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
++        super.traitCollectionDidChange(previousTraitCollection)
++        environmentDidChange()
++    }
++
+diff --git a/Sources/UltraLayout/LayoutConfig.swift b/Sources/UltraLayout/LayoutConfig.swift
+index f63d6b5..b147667 100644
+--- a/Sources/UltraLayout/LayoutConfig.swift
++++ b/Sources/UltraLayout/LayoutConfig.swift
+@@ -2 +2 @@ import Foundation
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraList/MeasurementCache.swift b/Sources/UltraList/MeasurementCache.swift
+index a10b94b..a406e4f 100644
+--- a/Sources/UltraList/MeasurementCache.swift
++++ b/Sources/UltraList/MeasurementCache.swift
+@@ -2 +2 @@ import Foundation
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraList/UIKit/NodeRow.swift b/Sources/UltraList/UIKit/NodeRow.swift
+index 8c30dee..ee5acad 100644
+--- a/Sources/UltraList/UIKit/NodeRow.swift
++++ b/Sources/UltraList/UIKit/NodeRow.swift
+@@ -4 +4 @@ import QuartzCore
+-import Synchronization
++import UltraSynchronization
+diff --git a/Sources/UltraList/UIKit/UltraListView.swift b/Sources/UltraList/UIKit/UltraListView.swift
+index b75458f..caa56c8 100644
+--- a/Sources/UltraList/UIKit/UltraListView.swift
++++ b/Sources/UltraList/UIKit/UltraListView.swift
+@@ -316 +315,0 @@ public final class UltraListView: UltraScrollView {
+-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self, UITraitDisplayScale.self, UITraitLayoutDirection.self]) { (view: UltraListView, _: UITraitCollection) in view.setNeedsLayout() }
+@@ -317,0 +317,6 @@ public final class UltraListView: UltraScrollView {
++
++    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
++        super.traitCollectionDidChange(previousTraitCollection)
++        setNeedsLayout()
++    }
++
+@@ -2735 +2740 @@ public final class UltraListView: UltraScrollView {
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/Sources/UltraViewDemo/List/ChatBubbleProbe.swift b/Sources/UltraViewDemo/List/ChatBubbleProbe.swift
+index 9eee06f..bad1335 100644
+--- a/Sources/UltraViewDemo/List/ChatBubbleProbe.swift
++++ b/Sources/UltraViewDemo/List/ChatBubbleProbe.swift
+@@ -258,2 +258,2 @@ final class ChatBubbleProbe: NSObject {
+-        lists.traitOverrides.userInterfaceStyle = variant.dark ? .dark : .light
+-        lists.traitOverrides.preferredContentSizeCategory = variant.large ? .accessibilityExtraExtraExtraLarge : .large
++        lists.overrideUserInterfaceStyle = variant.dark ? .dark : .light
++        lists.setDisplayedContentSizeCategory(variant.large ? .accessibilityExtraExtraExtraLarge : .large)
+diff --git a/Sources/UltraViewDemo/List/ListChaosDriver.swift b/Sources/UltraViewDemo/List/ListChaosDriver.swift
+index 9d3c497..6d0cc5f 100644
+--- a/Sources/UltraViewDemo/List/ListChaosDriver.swift
++++ b/Sources/UltraViewDemo/List/ListChaosDriver.swift
+@@ -518 +518 @@ final class ListChaosDriver {
+-            lists.traitOverrides.remove(UITraitPreferredContentSizeCategory.self); detail = "system"
++            lists.setDisplayedContentSizeCategory(nil); detail = "system"
+@@ -521 +521 @@ final class ListChaosDriver {
+-            lists.traitOverrides.preferredContentSizeCategory = category; detail = category.rawValue
++            lists.setDisplayedContentSizeCategory(category); detail = category.rawValue
+diff --git a/Sources/UltraViewDemo/List/ListsScreenController.swift b/Sources/UltraViewDemo/List/ListsScreenController.swift
+index 342cf6a..8b92984 100644
+--- a/Sources/UltraViewDemo/List/ListsScreenController.swift
++++ b/Sources/UltraViewDemo/List/ListsScreenController.swift
+@@ -12,0 +13 @@ final class ListsScreenController: UIViewController {
++    private var displayedContentSizeCategory: UIContentSizeCategory?
+@@ -33 +33,0 @@ final class ListsScreenController: UIViewController {
+-        registerForTraitChanges([UITraitVerticalSizeClass.self]) { (controller: ListsScreenController, _: UITraitCollection) in controller.updateControlLayout() }
+@@ -36,0 +37,18 @@ final class ListsScreenController: UIViewController {
++    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
++        super.traitCollectionDidChange(previousTraitCollection)
++        updateControlLayout()
++    }
++
++    func setDisplayedContentSizeCategory(_ category: UIContentSizeCategory?) {
++        displayedContentSizeCategory = category
++        if let child {
++            applyDisplayedContentSizeCategory(to: child)
++        }
++    }
++
++    private func applyDisplayedContentSizeCategory(to child: UIViewController) {
++        setOverrideTraitCollection(
++            displayedContentSizeCategory.map { UITraitCollection(preferredContentSizeCategory: $0) },
++            forChild: child
++        )
++    }
+@@ -77,0 +96 @@ final class ListsScreenController: UIViewController {
++        applyDisplayedContentSizeCategory(to: next)
+@@ -374 +393 @@ final class ListComparisonController: UIViewController {
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/Sources/UltraViewDemo/StressScreen.swift b/Sources/UltraViewDemo/StressScreen.swift
+index fa9749b..f8201a1 100644
+--- a/Sources/UltraViewDemo/StressScreen.swift
++++ b/Sources/UltraViewDemo/StressScreen.swift
+@@ -2 +2 @@
+-import Synchronization
++import Atomics
+@@ -178 +178 @@ private final class MutationCount: Sendable {
+-    let value = Atomic<Int>(0)
++    let value = ManagedAtomic<Int>(0)
+diff --git a/project.yml b/project.yml
+index 719341e..815942a 100644
+--- a/project.yml
++++ b/project.yml
+@@ -13 +13 @@ options:
+-    iOS: "26.0"
++    iOS: "16.0"
+@@ -18 +18 @@ settings:
+-    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
++    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+@@ -26,0 +27,3 @@ packages:
++  Atomics:
++    url: https://github.com/apple/swift-atomics.git
++    from: 1.2.0
+@@ -47,0 +51,2 @@ targets:
++      - package: Atomics
++        product: Atomics
+@@ -83,0 +89,2 @@ targets:
++      - package: Atomics
++        product: Atomics
+@@ -98,0 +106,2 @@ targets:
++      - package: Atomics
++        product: Atomics
+@@ -117,0 +127,2 @@ targets:
++      - package: Atomics
++        product: Atomics
+@@ -137,0 +149,2 @@ targets:
++      - package: Atomics
++        product: Atomics

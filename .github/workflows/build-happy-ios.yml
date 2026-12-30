@@ -1,0 +1,184 @@
+name: Build Happy iOS (TrollStore)
+
+on:
+  workflow_dispatch:
+    inputs:
+      install_variant:
+        description: App identity to place in the IPA
+        required: true
+        type: choice
+        options:
+          - production
+          - development
+        default: production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-happy-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned iOS app
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Install Rust for iOS native cores
+        run: |
+          rustc --version
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+
+      - name: Build Rust calls and widget cores for iOS 16
+        run: |
+          packages/happy-calls-core/build-ios.sh
+          packages/happy-widget-core/clients/widget-core/build-ios.sh
+
+      - name: Generate the iOS project
+        working-directory: packages/happy-ios
+        run: |
+          xcodegen generate
+          mkdir -p Happy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp Package.resolved Happy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+      - name: Resolve Swift packages
+        working-directory: packages/happy-ios
+        run: >-
+          xcodebuild -resolvePackageDependencies
+          -project Happy.xcodeproj
+          -scheme Happy
+          -clonedSourcePackagesDirPath "$RUNNER_TEMP/happy-swift-packages/src"
+          -packageCachePath "$RUNNER_TEMP/happy-swift-packages/cache"
+          -onlyUsePackageVersionsFromResolvedFile
+
+      - name: Prepare iOS 16 UltraView source
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          checkout="$RUNNER_TEMP/happy-swift-packages/src/checkouts/ultraview"
+          test -e "$checkout/.git"
+          test "$(git -C "$checkout" rev-parse HEAD)" = 'ef2c300584ed770a8d1a47a0f56c087f746762c4'
+          git -C "$checkout" apply --unidiff-zero "$GITHUB_WORKSPACE/packages/happy-ios/compat/ultraview-ios16.patch"
+
+      - name: Resolve the patched UltraView dependency graph
+        working-directory: packages/happy-ios
+        run: |
+          cp Package.resolved Happy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          xcodebuild -resolvePackageDependencies \
+            -project Happy.xcodeproj \
+            -scheme Happy \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/happy-swift-packages/src" \
+            -packageCachePath "$RUNNER_TEMP/happy-swift-packages/cache" \
+            -onlyUsePackageVersionsFromResolvedFile
+          checkout="$RUNNER_TEMP/happy-swift-packages/src/checkouts/ultraview"
+          if ! git -C "$checkout" apply --unidiff-zero --reverse --check "$GITHUB_WORKSPACE/packages/happy-ios/compat/ultraview-ios16.patch"; then
+            echo 'SwiftPM replaced the patched UltraView checkout during dependency resolution.' >&2
+            exit 1
+          fi
+          test -f "$checkout/Sources/UltraSynchronization/Mutex.swift"
+
+      - name: Build for iOS devices
+        working-directory: packages/happy-ios
+        env:
+          BUILD_VARIANT: ${{ inputs.install_variant }}
+          DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
+          HAPPY_RELEASE_WITHOUT_CALL_AGENT: '1'
+        run: |
+          case "$BUILD_VARIANT" in
+            production) configuration=Release ;;
+            development) configuration=Debug ;;
+            *) echo "Unknown install variant: $BUILD_VARIANT" >&2; exit 2 ;;
+          esac
+          xcodebuild build \
+            -project Happy.xcodeproj \
+            -scheme Happy \
+            -configuration "$configuration" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/happy-swift-packages/src" \
+            -packageCachePath "$RUNNER_TEMP/happy-swift-packages/cache" \
+            -skipPackageUpdates \
+            -disableAutomaticPackageResolution \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Inspect every embedded arm64 Mach-O binary
+        working-directory: packages/happy-ios
+        env:
+          BUILD_VARIANT: ${{ inputs.install_variant }}
+          DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
+        run: |
+          case "$BUILD_VARIANT" in
+            production) configuration=Release; expected_bundle_id=com.ex3ndr.happy ;;
+            development) configuration=Debug; expected_bundle_id=com.slopus.happy.dev ;;
+            *) echo "Unknown install variant: $BUILD_VARIANT" >&2; exit 2 ;;
+          esac
+          app="$DERIVED_DATA/Build/Products/${configuration}-iphoneos/Happy.app"
+          binary="$app/Happy"
+          test -x "$binary"
+          : > "$RUNNER_TEMP/happy-macho-minimums.txt"
+          while IFS= read -r -d '' candidate; do
+            if ! file -b "$candidate" | rg -q 'Mach-O'; then continue; fi
+            lipo -verify_arch arm64 "$candidate"
+            build_info="$RUNNER_TEMP/happy-vtool.txt"
+            xcrun vtool -show-build -arch arm64 "$candidate" > "$build_info"
+            rg -q 'platform IOS' "$build_info"
+            minimums=$(sed -n 's/^[[:space:]]*minos //p' "$build_info")
+            test -n "$minimums"
+            while IFS= read -r minimum_ios; do
+              python3 -c 'import sys; v=tuple(map(int, sys.argv[1].split("."))); sys.exit(0 if v <= (16, 0) else 1)' "$minimum_ios" || {
+                echo "$candidate requires iOS $minimum_ios, above the iOS 16 target." >&2
+                exit 1
+              }
+              printf '%s iOS %s\n' "$candidate" "$minimum_ios" >> "$RUNNER_TEMP/happy-macho-minimums.txt"
+            done <<< "$minimums"
+          done < <(find "$app" -type f -print0)
+          rg -Fq "$binary iOS 16.0" "$RUNNER_TEMP/happy-macho-minimums.txt"
+          cat "$RUNNER_TEMP/happy-macho-minimums.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package the unsigned IPA
+        working-directory: packages/happy-ios
+        env:
+          BUILD_VARIANT: ${{ inputs.install_variant }}
+          DERIVED_DATA: ${{ runner.temp }}/happy-ios-derived
+          OUT_DIR: ${{ runner.temp }}/happy-ios-artifact
+        run: |
+          case "$BUILD_VARIANT" in
+            production) configuration=Release; expected_bundle_id=com.ex3ndr.happy ;;
+            development) configuration=Debug; expected_bundle_id=com.slopus.happy.dev ;;
+            *) echo "Unknown install variant: $BUILD_VARIANT" >&2; exit 2 ;;
+          esac
+          app="$DERIVED_DATA/Build/Products/${configuration}-iphoneos/Happy.app"
+          test -d "$app"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          minimum_ios=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist")
+          test "$bundle_id" = "$expected_bundle_id"
+          test "$minimum_ios" = '16.0'
+
+          mkdir -p "$OUT_DIR/Payload"
+          ditto "$app" "$OUT_DIR/Payload/Happy.app"
+          ditto -c -k --sequesterRsrc --keepParent "$OUT_DIR/Payload" "$OUT_DIR/Happy-iOS16-unsigned.ipa"
+          unzip -tq "$OUT_DIR/Happy-iOS16-unsigned.ipa"
+          shasum -a 256 "$OUT_DIR/Happy-iOS16-unsigned.ipa" | tee "$OUT_DIR/Happy-iOS16-unsigned.ipa.sha256"
+          echo "Built $bundle_id for iOS $minimum_ios. This IPA is unsigned; install it with TrollStore." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: happy-ios16-${{ github.run_number }}
+          path: ${{ runner.temp }}/happy-ios-artifact/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

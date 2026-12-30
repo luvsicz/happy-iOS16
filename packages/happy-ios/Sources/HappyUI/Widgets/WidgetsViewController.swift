@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's Widgets page on a phone, where the server keeps widgets
 /// (`capabilities.widgets`): "Create a widget" first, which opens the
@@ -89,7 +90,7 @@ final class WidgetsViewController: UIViewController, WidgetActing {
         scroll.delegate = self
         homeWatch = session.watchHome { [weak self] home in self?.follow(home) }
         scriptsWatch = session.scripts.watch { [weak self] in self?.redraw($0) }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.laidOut = nil
             self.view.setNeedsLayout()
         }
@@ -118,7 +119,7 @@ final class WidgetsViewController: UIViewController, WidgetActing {
     }
 
     private func embed(_ widget: Widget, width: CGFloat) -> WidgetEmbed {
-        let traits = GenUITraits(text: traitCollection.textEnvironment, displayScale: traitCollection.displayScale > 0 ? traitCollection.displayScale : 3)
+        let traits = GenUITraits(text: happyTextEnvironment, displayScale: traitCollection.displayScale > 0 ? traitCollection.displayScale : 3)
         return WidgetEmbed(widget: widget, width: width, traits: traits, served: session.snapshot.references.genUIServed, expanded: expandedCharts[widget.id] ?? [])
     }
 

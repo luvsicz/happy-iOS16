@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// MobileGlassSurface with `nativeEffect` on the liquid material: Liquid
 /// Glass where iOS has it, else the ultra-thin blur expo-blur stands in
@@ -56,7 +57,7 @@ final class LiquidGlassView: UIView {
         clip.layer.addSublayer(sheen)
         clip.addSubview(contentView)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
             self.applyGlass()
         }
@@ -95,9 +96,7 @@ final class LiquidGlassView: UIView {
             glassApplied = true
             applyGlass()
         }
-        if #available(iOS 26.0, *), let glass = effect as? UIVisualEffectView {
-            glass.cornerConfiguration = .corners(radius: .fixed(Double(radius)))
-        }
+        CompatibleVisualEffect.setCornerRadius(radius, on: effect)
     }
 
     private func applyGlass() {
@@ -105,8 +104,10 @@ final class LiquidGlassView: UIView {
         // GlassView's `colorScheme` follows the app's theme. The effect is
         // cleared first, or a replaced one doesn't render.
         view.overrideUserInterfaceStyle = traitCollection.userInterfaceStyle
-        let glass = UIGlassEffect(style: regular ? .regular : .clear)
-        glass.tintColor = UIColor(tint).resolvedColor(with: traitCollection)
+        let glass = CompatibleVisualEffect.glass(
+            style: regular ? .regular : .clear,
+            tintColor: UIColor(tint).resolvedColor(with: traitCollection)
+        )
         view.effect = UIVisualEffect()
         view.effect = glass
     }
@@ -149,8 +150,8 @@ final class NewSessionTitleView: UIView {
         // Header.tsx's pill title is a Text, which scales; the capsule
         // keeps its 44 and grows as wide as the title. It sits in the bar,
         // outside the screen's views, so it follows on its own.
-        traitOverrides.followsTextSize = true
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        happyFollowsTextSize = true
+        observeTraitCollectionChanges { (self: Self, _) in
             self.frame.size = self.sizeThatFits(.zero)
             self.invalidateIntrinsicContentSize()
         }
@@ -369,7 +370,7 @@ final class NewSessionSendButton: ComposerPressableButton {
         accessibilityTraits = .button
         accessibilityLabel = Strings.Composer.send
         apply()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.rim.layer.borderColor = UIColor(Palette.glassHighlight).resolvedColor(with: self.traitCollection).cgColor
         }
     }
@@ -514,7 +515,7 @@ final class NewSessionComposerView: UIView, UITextViewDelegate {
             glass.contentView.addSubview(view)
         }
         // The line ends on the screen's pixels, so a new screen moves it too.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.textSizeMayHaveChanged()
         }
     }
@@ -528,7 +529,7 @@ final class NewSessionComposerView: UIView, UITextViewDelegate {
     /// typed text is drawn again in place, its selection kept.
     @discardableResult
     private func syncTextSize() -> Bool {
-        let environment = traitCollection.textEnvironment
+        let environment = happyTextEnvironment
         guard environment != textEnvironment else { return false }
         textEnvironment = environment
         textView.font = inputStyle.font
@@ -873,7 +874,7 @@ final class NewSessionFieldRow: UIView {
 
     /// `newSessionOption` at the text size where the screen follows it.
     private var style: TextStyle {
-        traitCollection.textEnvironment.map { TextStyles.newSessionOption.scaled($0.scale) } ?? TextStyles.newSessionOption
+        happyTextEnvironment.map { TextStyles.newSessionOption.scaled($0.scale) } ?? TextStyles.newSessionOption
     }
 
     private func applyTextSize() {
@@ -890,7 +891,7 @@ final class NewSessionFieldRow: UIView {
         field.textColor = UIColor(Palette.text)
         field.tintColor = UIColor(Palette.radioActive)
         applyTextSize()
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyTextSize()
             self.setNeedsLayoutUpTheTree()
         }
@@ -910,7 +911,7 @@ final class NewSessionFieldRow: UIView {
     /// font's line at the text size, up to the screen's pixel (a font
     /// metric, no text laid out).
     var fieldHeight: CGFloat {
-        traitCollection.textEnvironment.map { TextStyles.newSessionOption.oneLine(in: $0) } ?? ceil(TextStyles.newSessionOption.font.lineHeight)
+        happyTextEnvironment.map { TextStyles.newSessionOption.oneLine(in: $0) } ?? ceil(TextStyles.newSessionOption.font.lineHeight)
     }
 
     var element: NewSessionPickerContentLayout.Element {

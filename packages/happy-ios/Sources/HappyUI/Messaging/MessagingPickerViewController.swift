@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// Which channel, or whom, a message is for: what the New Tab page's
 /// Channel and DM open. A search field over plain rows (`NewTab`): New
@@ -76,7 +77,7 @@ final class MessagingPickerViewController: UITableViewController, UISearchResult
             }
         }
         accessWatch = session.watchAccess { [weak self] in self?.showItems() }
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.tableView.reloadData() }
+        observeTraitCollectionChanges { (self: Self, _) in self.tableView.reloadData() }
         if kind == .dm { readPeople() }
         showItems()
     }

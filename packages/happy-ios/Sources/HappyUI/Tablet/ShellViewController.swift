@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 import WebKit
 
@@ -79,6 +80,7 @@ public final class ShellViewController: UIViewController {
     })
     /// What fills the window under the bar: `phone` or the split.
     private var content: UIViewController?
+    private var compactOverrideActive = false
 
     /// `splits`: hold the split view, as an iPad does. A test can ask for
     /// it on any device.
@@ -149,21 +151,22 @@ public final class ShellViewController: UIViewController {
             return
         }
         split.delegate = self
-        registerForTraitChanges([UITraitHorizontalSizeClass.self]) { (self: Self, _) in self.updateMode() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateMode() }
         split.preferredSplitBehavior = .tile
         split.presentsWithGesture = true
         // The button is put in the main panel's bar, at its root's leading
         // edge (`placeToggle`), not over the sidebar.
         split.displayModeButtonVisibility = .never
         // Home's ground goes there, so the system's sidebar shows.
-        sidebar.traitOverrides.isSidebarColumn = true
+        sidebar.happyIsSidebarColumn = true
         secondary.setNavigationBarHidden(true, animated: false)
         split.setViewController(sidebar, for: .primary)
         split.setViewController(secondary, for: .secondary)
         split.setViewController(phone, for: .compact)
-        // Collapsed until a home is the root on a window wide enough.
-        split.traitOverrides.horizontalSizeClass = .compact
         embed(split)
+        // Collapsed until a home is the root on a window wide enough.
+        setOverrideTraitCollection(UITraitCollection(horizontalSizeClass: .compact), forChild: split)
+        compactOverrideActive = true
     }
 
     private func embed(_ child: UIViewController) {
@@ -594,14 +597,15 @@ public final class ShellViewController: UIViewController {
             isRegularWidth: traitCollection.horizontalSizeClass == .regular,
             showsHome: Self.isHome(stack.first)
         )
-        let forcedCompact = split.traitOverrides.contains(UITraitHorizontalSizeClass.self)
-        if wanted == forcedCompact {
+        if wanted == compactOverrideActive {
             resizing = true
             settle()
             if wanted {
-                split.traitOverrides.remove(UITraitHorizontalSizeClass.self)
+                setOverrideTraitCollection(nil, forChild: split)
+                compactOverrideActive = false
             } else {
-                split.traitOverrides.horizontalSizeClass = .compact
+                setOverrideTraitCollection(UITraitCollection(horizontalSizeClass: .compact), forChild: split)
+                compactOverrideActive = true
             }
         }
     }

@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// components/GitLineChanges.tsx: `≈`, `+N` and `-M`, 4 apart.
 final class DetailLineChangesView: UIView {
@@ -148,14 +149,14 @@ final class DetailTrailingText: UILabel {
         textColor = UIColor(color)
         numberOfLines = 1
         applyTextSize()
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyTextSize()
             self.setNeedsLayoutUpTheTree()
         }
     }
 
     private func applyTextSize() {
-        font = .systemFont(ofSize: Self.fontSize * (traitCollection.textEnvironment?.scale.multiplier ?? 1))
+        font = .systemFont(ofSize: Self.fontSize * (happyTextEnvironment?.scale.multiplier ?? 1))
     }
 
     /// Measured before its first trait update: measure what it will draw.

@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// The System Monitor, opened from Settings: the computer's machine overview, live, as the
@@ -101,7 +102,7 @@ final class MonitorViewController: UIViewController, UISearchResultsUpdating, UI
                 return true
             }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         headerWatch = session.watchHeader { [weak self] state in
@@ -184,7 +185,7 @@ final class MonitorViewController: UIViewController, UISearchResultsUpdating, UI
     private func currentInput() -> MonitorInput {
         var input = MonitorInput()
         input.width = list.contentWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

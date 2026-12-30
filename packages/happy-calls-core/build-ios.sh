@@ -22,7 +22,7 @@ fi
 target_dir="${CARGO_TARGET_DIR:-$here/target}"
 export CARGO_TARGET_DIR="$target_dir"
 # The deployment target the app has, so the static library links without warnings.
-export IPHONEOS_DEPLOYMENT_TARGET=26.0
+export IPHONEOS_DEPLOYMENT_TARGET=16.0
 
 scratch="$here/dist/.build"
 rm -rf "$scratch"
@@ -30,13 +30,13 @@ mkdir -p "$scratch/headers/happy_calls_coreFFI"
 trap 'rm -rf "$scratch"' EXIT
 
 for target in aarch64-apple-ios aarch64-apple-ios-sim; do
-    cargo build $flag --lib --target "$target"
+    cargo build --locked $flag --lib --target "$target"
 done
 
 # Bindings come from the host build's metadata: the same crate, the same interface.
-cargo build $flag --lib
+cargo build --locked $flag --lib
 host_lib="$target_dir/$profile/libhappy_calls_core.dylib"
-cargo run $flag --features bindgen --bin uniffi-bindgen -- \
+cargo run --locked $flag --features bindgen --bin uniffi-bindgen -- \
     generate --library "$host_lib" --language swift --out-dir "$scratch/swift"
 
 cp "$scratch/swift/happy_calls_coreFFI.h" "$scratch/headers/happy_calls_coreFFI/"

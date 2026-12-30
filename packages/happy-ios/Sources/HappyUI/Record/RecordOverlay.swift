@@ -4,6 +4,7 @@ import HappyIcons
 import HappyLayout
 import Lottie
 import UIKit
+import HappyDrawing
 
 /// Where the clock and "Slide to cancel" show while recording: a part of
 /// the host's screen, in the window's space, its corners, and who draws it.
@@ -74,7 +75,7 @@ final class RecordOverlay {
     private let sendGlyph = IconView(.ionicons("arrow-up"), size: 30, tint: Palette.Record.glyph)
     private let lockWrapper = UIView()
     private let lockPanel = UIControl()
-    private let lockGlass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    private let lockGlass = UIVisualEffectView(effect: CompatibleVisualEffect.glass())
     private let lockGlyph = RecordLockView()
     /// A cancel's bin (Telegram's `BinRed`), while it plays, and the icon
     /// it stands in for, hidden till it shuts.
@@ -424,12 +425,12 @@ final class RecordOverlay {
 
     private func showBinGround(_ side: CGFloat, under bin: UIView) {
         let ground = UIVisualEffectView(effect: nil)
-        ground.cornerConfiguration = .capsule()
         ground.isUserInteractionEnabled = false
         ground.frame = RecordOverlayLayout.bin(around: bin.center, side: side)
+        CompatibleVisualEffect.setCapsule(on: ground)
         root.insertSubview(ground, belowSubview: bin)
         binGround = ground
-        UIView.animate(withDuration: RecordMotion.Metrics.binOut) { ground.effect = UIGlassEffect(style: .regular) }
+        UIView.animate(withDuration: RecordMotion.Metrics.binOut) { ground.effect = CompatibleVisualEffect.glass() }
     }
 
     /// A bin still playing goes at once, and its icon comes back.
@@ -681,7 +682,7 @@ final class RecordLockView: UIView {
             addSubview(view)
         }
         idle.loopMode = .autoReverse
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.paint() }
+        observeTraitCollectionChanges { (self: Self, _) in self.paint() }
         paint()
         update()
     }

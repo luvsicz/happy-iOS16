@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// Home: one paired computer's sidebar, as desktop's classic sidebar
 /// (`SidebarRows`) draws it, under the navigation bar. Nothing is
@@ -202,7 +203,7 @@ final class HomeViewController: UIViewController {
         // The conversation's own ground, light and dark; the list on it is
         // grouped, a quiet card per section, Happy's own card first.
         applyGround()
-        registerForTraitChanges([SidebarColumnTrait.self]) { (self: Self, _) in self.applyGround() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyGround() }
         view.addSubview(sidebar)
         view.addSubview(empty)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChange(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
@@ -271,9 +272,9 @@ final class HomeViewController: UIViewController {
 
     /// No ground as the iPad's sidebar: the system's sidebar shows there.
     private func applyGround() {
-        view.backgroundColor = traitCollection.isSidebarColumn ? .clear : UIColor(Palette.groupedGround)
+        view.backgroundColor = happyIsSidebarColumn ? .clear : UIColor(Palette.groupedGround)
         // What search finds is on the sidebar's glass too.
-        resultsView.backgroundColor = traitCollection.isSidebarColumn ? .clear : UIColor(Palette.groupedGround)
+        resultsView.backgroundColor = happyIsSidebarColumn ? .clear : UIColor(Palette.groupedGround)
     }
 
     /// The computer shown: the fixed one, the last chosen, or the first paired.
@@ -629,7 +630,7 @@ final class HomeViewController: UIViewController {
     }
 
     /// In step with the field's own way up and down; the sidebar's stays put.
-    private var searchTravels: Bool { !traitCollection.isSidebarColumn && !UIAccessibility.isReduceMotionEnabled }
+    private var searchTravels: Bool { !happyIsSidebarColumn && !UIAccessibility.isReduceMotionEnabled }
 
     /// What answers the query, in the results over home: what was found,
     /// the quick actions and the settings that answer it, each section where
@@ -1008,7 +1009,7 @@ final class HomeViewController: UIViewController {
         let searchInsets = searchContentInsets ?? contentInsets
         resultsView.insets = UIEdgeInsets(top: searchInsets.chromeTop, left: 0, bottom: searchInsets.listBottom, right: 0)
         sidebar.frame = layout.content.offsetBy(dx: 0, dy: listLift)
-        session?.warm.layOut(width: layout.column.width, environment: traitCollection.textEnvironment)
+        session?.warm.layOut(width: layout.column.width, environment: happyTextEnvironment)
         let insets = UIEdgeInsets(layout.listInsets)
         let indicator = UIEdgeInsets(layout.indicatorInsets)
         if sidebar.contentInsets != insets {

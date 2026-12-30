@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// What a task with content (`ServerDocument`) has around that content, the
 /// same for every kind: its picture and name in the bar, who else is
@@ -211,12 +212,14 @@ final class ServerDocumentPage: NSObject, UITextFieldDelegate {
         host.navigationItem.titleView = nil
         host.navigationItem.title = ref.kind.label
         host.navigationItem.rightBarButtonItems = nil
-        var gone = UIContentUnavailableConfiguration.empty()
-        gone.image = Glyphs.image(ref.kind.glyph, size: 40)
-        gone.text = Strings.ServerDocuments.lost
-        gone.secondaryText = Strings.ServerDocuments.lostBody
-        gone.background.backgroundColor = host.view.backgroundColor
-        host.contentUnavailableConfiguration = gone
+        if let content = host as? any ServerDocumentShowing {
+            content.serverUnavailable(CompatibleUnavailableContent(
+                image: Glyphs.image(ref.kind.glyph, size: 40),
+                text: Strings.ServerDocuments.lost,
+                secondaryText: Strings.ServerDocuments.lostBody,
+                backgroundColor: host.view.backgroundColor
+            ))
+        }
         for listener in listeners { listener() }
         UIAccessibility.post(notification: .screenChanged, argument: Strings.ServerDocuments.lost)
     }

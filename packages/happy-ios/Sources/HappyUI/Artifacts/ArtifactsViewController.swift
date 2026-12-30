@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// Desktop's fixed Artifacts row: every artifact of the computer in home's
@@ -97,7 +98,7 @@ final class ArtifactsViewController: UIViewController, UISearchResultsUpdating {
             // Read whenever the screen opens, connected or not.
             await feed.refresh()
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         NotificationCenter.default.addObserver(self, selector: #selector(dayChanged), name: .NSCalendarDayChanged, object: nil)
@@ -216,7 +217,7 @@ final class ArtifactsViewController: UIViewController, UISearchResultsUpdating {
         var input = ArtifactListInput(words: .current)
         input.width = list.contentWidth
         input.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

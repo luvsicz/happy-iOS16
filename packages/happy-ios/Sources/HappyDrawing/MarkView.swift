@@ -19,7 +19,7 @@ public final class MarkView: UIView {
         layer.addSublayer(membrane)
         layer.addSublayer(core)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) public required init?(coder: NSCoder) { fatalError() }

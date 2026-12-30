@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The colours classes are drawn in: one hue each, by the graph's slots
 /// (`MemoryViews.hues`), else picked by its ID (`MemoryViews.hue`).
@@ -169,7 +170,7 @@ final class MemoryGraphView: UIView, UIGestureRecognizerDelegate {
             recognizer.delegate = self
             addGestureRecognizer(recognizer)
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         applyColors()
     }
 

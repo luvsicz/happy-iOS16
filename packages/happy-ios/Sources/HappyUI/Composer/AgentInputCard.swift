@@ -4,6 +4,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 // The compact mobile composer's card, as one reusable view: the attachment
 // strip, the growing text input, and the action row
@@ -456,7 +457,7 @@ public final class AgentInputCardView: UIView {
             if usesGlass, glassView == nil {
                 let glass = GlassCapsuleView(interactive: false, tinted: false)
                 glass.isUserInteractionEnabled = false
-                glass.cornerConfiguration = .corners(radius: .fixed(shellRadius))
+                glass.setCornerRadius(shellRadius)
                 insertSubview(glass, belowSubview: surface)
                 glassView = glass
             }
@@ -747,10 +748,10 @@ public final class AgentInputCardView: UIView {
         applyTextSize()
         apply(previous: nil)
         applyAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyAppearance()
         }
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.textSizeMayHaveChanged()
         }
     }
@@ -767,7 +768,7 @@ public final class AgentInputCardView: UIView {
     /// fonts are redrawn, nothing is reported.
     @discardableResult
     private func syncTextSize() -> Bool {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return false }
         textScale = scale
         applyTextSize()
@@ -2274,7 +2275,7 @@ final class ComposerPrimaryButton: ComposerPressableButton {
         addSubview(spinner)
         isAccessibilityElement = true
         accessibilityTraits = .button
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }
@@ -2626,7 +2627,7 @@ final class AttachmentThumbnailView: UIView {
         addSubview(removeButton)
         accessibilityIdentifier = "composer-attachment"
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
         load()

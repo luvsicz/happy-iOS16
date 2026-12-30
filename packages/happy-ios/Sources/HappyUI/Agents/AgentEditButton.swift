@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The profile's own picture, large and centred at the top of Settings: a
 /// circle, the placeholder its account picks without one
@@ -14,7 +15,7 @@ import UIKit
 /// account's picture is only the picture: no badge, no menu.
 final class AgentEditButton: UIButton {
     private let avatar = UIImageView()
-    private let badge = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    private let badge = UIVisualEffectView(effect: CompatibleVisualEffect.glass())
     private let pencil = UIImageView(image: Glyphs.image("pencil", size: AgentEditButtonLayout.Metrics.pencil))
     private let layoutFrames = AgentEditButtonLayout()
 
@@ -73,7 +74,7 @@ final class AgentEditButton: UIButton {
         avatar.frame = layoutFrames.avatar
         avatar.layer.cornerRadius = layoutFrames.avatar.height / 2
         badge.frame = layoutFrames.badge
-        badge.cornerConfiguration = .corners(radius: .fixed(Double(layoutFrames.badge.height / 2)))
+        CompatibleVisualEffect.setCornerRadius(layoutFrames.badge.height / 2, on: badge)
         pencil.frame = layoutFrames.pencil
     }
 

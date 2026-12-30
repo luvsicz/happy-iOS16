@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import HappyLayout
+import HappyDrawing
 import UIKit
 
 /// The photo editor's glass buttons (Telegram's `GlassBarButtonComponent`):
@@ -28,12 +29,10 @@ final class PhotoEditorButton: UIControl {
     init(_ content: Content, accent: Bool = false, glass: Bool = true, identifier: String, label: String? = nil) {
         self.content = content
         self.accent = accent
-        let effect: UIGlassEffect? = glass ? {
-            let effect = UIGlassEffect(style: .regular)
-            effect.isInteractive = true
-            if accent { effect.tintColor = PhotoEditorButton.accentFill }
-            return effect
-        }() : nil
+        let effect = glass ? CompatibleVisualEffect.glass(
+            tintColor: accent ? PhotoEditorButton.accentFill : nil,
+            isInteractive: true
+        ) : nil
         self.glass = UIVisualEffectView(effect: effect)
         super.init(frame: .zero)
         overrideUserInterfaceStyle = .dark
@@ -98,7 +97,7 @@ final class PhotoEditorButton: UIControl {
     override func layoutSubviews() {
         super.layoutSubviews()
         glass.frame = bounds
-        glass.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: glass)
         glyph.frame = glyph.contentMode == .scaleAspectFit ? glass.contentView.bounds.insetBy(dx: 8, dy: 8) : glass.contentView.bounds
         title.sizeToFit()
         title.center = CGPoint(x: bounds.midX, y: bounds.midY)
@@ -109,9 +108,7 @@ final class PhotoEditorButton: UIControl {
 /// 44 each, 10 apart).
 final class PhotoEditorGroup: UIView {
     private let glass: UIVisualEffectView = {
-        let effect = UIGlassEffect(style: .regular)
-        effect.isInteractive = true
-        return UIVisualEffectView(effect: effect)
+        return UIVisualEffectView(effect: CompatibleVisualEffect.glass(isInteractive: true))
     }()
     let buttons: [PhotoEditorButton]
 
@@ -127,7 +124,7 @@ final class PhotoEditorGroup: UIView {
 
     func place(_ frames: [CGRect]) {
         glass.frame = bounds
-        glass.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: glass)
         for (button, frame) in zip(buttons, frames) { button.frame = frame }
     }
 }

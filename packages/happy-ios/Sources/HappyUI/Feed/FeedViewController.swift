@@ -4,6 +4,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's Activity (dbc3d4a): what happened on the computer, newest
 /// change first, in home's inset grouped cards by date (Today, Yesterday,
@@ -142,7 +143,7 @@ final class FeedViewController: UIViewController {
                 return true
             }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         NotificationCenter.default.addObserver(self, selector: #selector(dayChanged), name: .NSCalendarDayChanged, object: nil)
@@ -222,7 +223,7 @@ final class FeedViewController: UIViewController {
         let width = activity.contentWidth
         let maxWidth = ContentWidth.maxWidth
         let personSeed = session.personSeed
-        let scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        let scale = happyTextEnvironment?.scale.multiplier ?? 1
         let displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         let dark = traitCollection.userInterfaceStyle == .dark
         let words = Strings.Feed.words

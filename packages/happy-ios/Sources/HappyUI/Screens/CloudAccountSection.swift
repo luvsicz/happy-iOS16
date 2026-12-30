@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Scoped by account and revision. Its server and image dictionaries are
 /// local to this section, even when another member has the same server.
@@ -57,7 +58,7 @@ final class CloudAccountSection: UIView {
             // Said rather than offered (loading, no servers), it is a line
             // of the card's words, never a dimmed button.
             let action = button.isEnabled
-            let scale = button.traitCollection.textEnvironment?.scale
+            let scale = button.happyTextEnvironment?.scale
             let style = action ? CloudAccountSection.nameStyle : CloudAccountSection.detailStyle
             let drawn = scale.map { style.scaled($0) } ?? style
             let color = UIColor(action ? Palette.startText : Palette.startTextSecondary)
@@ -77,7 +78,7 @@ final class CloudAccountSection: UIView {
             if self.entry.session == nil { self.host?.signIn(again: true) }
             else if home == nil { read() }
         }, for: .touchUpInside)
-        registerForTraitChanges(UIView.textSizeTraits) { (section: Self, _: UITraitCollection) in
+        observeTraitCollectionChanges { (section: Self, _: UITraitCollection) in
             section.status.setNeedsUpdateConfiguration()
             section.host?.view.setNeedsLayout()
         }

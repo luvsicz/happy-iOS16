@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import WebKit
 
 /// MermaidRenderer on iOS: the diagram drawn by mermaid in a web page, on
@@ -34,7 +35,7 @@ final class ChatMermaidView: UIView {
         layer.cornerCurve = .circular
         clipsToBounds = true
         isAccessibilityElement = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.render(force: false)
         }
     }

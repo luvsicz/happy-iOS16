@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Label sizes for a screen that follows the person's text size, measured
 /// off the main thread (AGENTS.md rule 8) as a `StyledLabel` measures
@@ -43,7 +44,7 @@ final class MeasuredLabelSizes {
     /// thread.
     func measurable(_ label: StyledLabel) -> Measurable {
         Measurable { [weak self, unowned label] width in
-            guard let self, let text = label.traitCollection.textEnvironment else {
+            guard let self, let text = label.happyTextEnvironment else {
                 return label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
             }
             let key = Key(

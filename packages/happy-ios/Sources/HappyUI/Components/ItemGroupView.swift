@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// UIKit asks a view for layout each time its safe area changes
 /// (`-[UIView _setSafeAreaInsets:updateSubviewsDuringNextLayoutPass:]`
@@ -104,7 +105,7 @@ public final class ItemGroupView: UIView {
         applyText()
         installRows(replacing: [])
         card.onRowChange = { [unowned self] in self.invalidate() }
-        registerForTraitChanges([UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             // Text boxes end on the screen's pixels.
             self.invalidate()
         }

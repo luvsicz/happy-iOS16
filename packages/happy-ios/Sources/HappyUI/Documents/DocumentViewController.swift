@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// A rich document artifact, open for editing (docs/DOCUMENT-EDITOR.md): drawn
 /// from what this phone kept the moment it opens, kept in step with the
@@ -85,8 +86,8 @@ final class DocumentViewController: UIViewController {
         }
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.restyle() }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.showPeers() }
+        observeTraitCollectionChanges { (self: Self, _) in self.restyle() }
+        observeTraitCollectionChanges { (self: Self, _) in self.showPeers() }
         open()
     }
 
@@ -120,6 +121,10 @@ final class DocumentViewController: UIViewController {
         if textView.isFirstResponder { textView.reloadInputViews() }
         if controller != nil, status.isHidden { controller?.editable = writable }
         if !writable { textView.resignFirstResponder() }
+    }
+
+    func serverUnavailable(_ content: CompatibleUnavailableContent) {
+        setCompatibleUnavailableContent(content)
     }
 
     private func setUpNavigation() {

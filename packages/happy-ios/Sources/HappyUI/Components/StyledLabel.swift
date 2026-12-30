@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A UILabel that renders a `TextStyle` (face, size, fixed line height,
 /// letter spacing, case) in a theme colour. Set `string`, not `text`.
@@ -54,7 +55,7 @@ public final class StyledLabel: UILabel {
         super.init(frame: .zero)
         numberOfLines = lines
         accessibilityLabel = string
-        registerForTraitChanges(UIView.textSizeTraits, action: #selector(textSizeChanged))
+        observeTraitCollectionChanges { (owner: Self, _) in owner.textSizeChanged() }
     }
 
     @available(*, unavailable)
@@ -151,7 +152,7 @@ public final class StyledLabel: UILabel {
     /// Draws again when the text size here changed; true when it did.
     @discardableResult
     private func syncTextSize(invalidating: Bool = true) -> Bool {
-        let scale = traitCollection.textEnvironment?.scale
+        let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return false }
         textScale = scale
         render(invalidating: invalidating)
@@ -165,7 +166,7 @@ public final class StyledLabel: UILabel {
         guard !rendered else { return }
         updateTraitsIfNeeded()
         rendered = true
-        textScale = traitCollection.textEnvironment?.scale
+        textScale = happyTextEnvironment?.scale
         render(invalidating: invalidating)
     }
 

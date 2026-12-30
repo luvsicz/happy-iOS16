@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The V2 sidebar as one scrolling column. Rows are views keyed by
 /// their ID: a row that did not change is not touched, a changed one is
@@ -93,7 +94,7 @@ final class SidebarView: UIScrollView {
         hold.cancelsTouchesInView = false
         hold.delegate = PressRecognizer.simultaneous
         addGestureRecognizer(hold)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.connectors.fillColor = UIColor(Palette.rowText).withAlphaComponent(Metrics.connectorAlpha).resolvedColor(with: self.traitCollection).cgColor
         }
     }

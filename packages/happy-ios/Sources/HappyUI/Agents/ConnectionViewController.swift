@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Settings › Connection, for either kind of account: how it reaches its
 /// server or computer and how that link stands (the headers' own state),
@@ -356,7 +357,7 @@ final class SparklineView: UIView {
         super.init(frame: frame)
         isOpaque = false
         contentMode = .redraw
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (view: SparklineView, _) in view.setNeedsDisplay() }
+        observeTraitCollectionChanges { (view: SparklineView, _) in view.setNeedsDisplay() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

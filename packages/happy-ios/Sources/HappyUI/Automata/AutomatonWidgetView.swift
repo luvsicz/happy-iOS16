@@ -4,6 +4,7 @@ import HappyLayout
 import HappyWire
 import QuickLook
 import UIKit
+import HappyDrawing
 import WebKit
 
 /// What every widget on one canvas reads from: its automaton's canvas, the
@@ -75,7 +76,7 @@ final class AutomatonWidgetView: UIView {
             activity.onHeader = { [weak self] title, status in self?.showHeader(title, status: status) }
         }
         applyBody()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.applyBody() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyBody() }
         accessibilityIdentifier = "automaton-widget:\(widget.id)"
         show(widget)
     }
@@ -242,7 +243,7 @@ final class AutomatonGenUIContent: UIView, AutomatonWidgetContent {
     func show(_ widget: AutomataWire.Widget) {
         guard case .genui(let render?, _, let state) = widget.content else { return }
         if document?.render != render, let parsed = GenUIRenderDocument.parse(render) {
-            let traits = GenUITraits(text: traitCollection.textEnvironment, displayScale: traitCollection.displayScale)
+            let traits = GenUITraits(text: happyTextEnvironment, displayScale: traitCollection.displayScale)
             document = (render, GenUIPlanner(document: parsed, traits: traits, framed: true, statusInset: GenUIMetrics.cardPadding))
         }
         guard document != nil, let parsed = GenUIRenderDocument.parse(render) else { return }
@@ -355,7 +356,7 @@ final class AutomatonActivityContent: UIView, AutomatonWidgetContent {
         guard let activityId else { return }
         let (bytes, feed) = (context.bytes, context.feed)
         files = AutomatonCanvasFiles { index in try await bytes.activityMedia(activityId, index: index) }
-        let traits = GenUITraits(text: traitCollection.textEnvironment, displayScale: traitCollection.displayScale)
+        let traits = GenUITraits(text: happyTextEnvironment, displayScale: traitCollection.displayScale)
         loading?.cancel()
         loading = Task { [weak self] in
             let activity: JSONValue
@@ -439,7 +440,7 @@ final class AutomatonMarkdownContent: UIView, AutomatonWidgetContent {
         guard let text, width > 0, planned.map({ $0 != (text, width) }) ?? true else { return }
         let first = planned == nil
         planned = (text, width)
-        let (id, environment, syntax) = ("canvas-\(widgetId)", traitCollection.textEnvironment, context.syntax)
+        let (id, environment, syntax) = ("canvas-\(widgetId)", happyTextEnvironment, context.syntax)
         planning?.cancel()
         planning = Task { [weak self] in
             let plan = await Task.detached(priority: .userInitiated) { Self.plan(text, id: id, width: width, environment: environment, syntax: syntax) }.value
@@ -557,7 +558,7 @@ final class AutomatonFileContent: UIView, AutomatonWidgetContent, QLPreviewContr
         let frame = AutomatonWidgetLayout.fileCard(in: bounds, height: ResultCardLayout.height)
         let card = ChatMediaPlan.Card(glyph: .ionicons("document-outline"), title: file.name,
                                       detail: Strings.fileDetail(kind: "file", mimeType: file.mediaType, size: Double(file.size)), action: .openMedia(""))
-        let drawn = ChatMediaPlan.draw(card, in: frame, environment: traitCollection.textEnvironment)
+        let drawn = ChatMediaPlan.draw(card, in: frame, environment: happyTextEnvironment)
         plan.apply(ChatRowPlan(id: "canvas-file-\(widgetId)", size: bounds.size, items: drawn.items))
         plan.frame = bounds
     }

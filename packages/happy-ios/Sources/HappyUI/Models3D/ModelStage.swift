@@ -2,6 +2,7 @@
 import HappyCore
 import SceneKit
 import UIKit
+import HappyDrawing
 
 /// One model on screen (desktop's `sceneCreate`): centred on the origin, so
 /// a drag turns it about its own middle, on a floor that is only ever its
@@ -53,7 +54,7 @@ final class ModelStage: UIView {
         camera.camera = SCNCamera()
         scene.rootNode.addChildNode(camera)
         view.pointOfView = camera
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             if self.look.backdrop == .theme { self.applyBackdrop() }
         }
     }

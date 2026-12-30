@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's UsageRing: how much of a usage window is left, read like a
 /// battery. The arc runs clockwise from twelve and drains as the window is
@@ -30,7 +31,7 @@ final class UsageRingView: UIView {
             layer.addSublayer(shape)
         }
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

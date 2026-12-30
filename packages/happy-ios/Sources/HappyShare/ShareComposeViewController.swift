@@ -116,9 +116,9 @@ final class ShareComposeViewController: UIViewController, UITextViewDelegate {
         scroll.alwaysBounceVertical = true
         for item in [strip, bar, failure, retry, card, spinner] as [UIView] { scroll.addSubview(item) }
         view.addSubview(scroll)
-        setContentScrollView(scroll, for: .top)
+        if #available(iOS 18.0, *) { setContentScrollView(scroll, for: .top) }
         applyFonts()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.applyFonts() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyFonts() }
         for name in [UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardWillHideNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)), name: name, object: nil)
         }

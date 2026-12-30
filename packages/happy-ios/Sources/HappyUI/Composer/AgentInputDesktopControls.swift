@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 // AgentInput.tsx in a window wider than 700 points: the card is the flat
 // `unifiedPanel`, and `desktopActionControls` stand in for its add button,
@@ -338,7 +339,7 @@ final class DesktopSendButton: DesktopPressable {
         isAccessibilityElement = true
         accessibilityTraits = .button
         apply()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }

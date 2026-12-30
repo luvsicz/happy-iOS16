@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// Home's list, and search's results over it, on UltraList: the grouped
@@ -295,7 +296,7 @@ final class SidebarList: UIView {
         edge.addSubview(list)
         arranger.attach()
         observation = pipeline.observation
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in self.update() }
+        observeTraitCollectionChanges { (self: Self, _) in self.update() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

@@ -2,24 +2,6 @@
 import HappyLayout
 import UIKit
 
-/// The screen is the iPad's sidebar (`ShellViewController`): home leaves
-/// its ground clear, so the system's sidebar material shows through.
-public struct SidebarColumnTrait: UITraitDefinition {
-    public static let defaultValue = false
-    public static let name = "HappySidebarColumn"
-}
-
-extension UITraitCollection {
-    public var isSidebarColumn: Bool { self[SidebarColumnTrait.self] }
-}
-
-extension UIMutableTraits {
-    public var isSidebarColumn: Bool {
-        get { self[SidebarColumnTrait.self] }
-        set { self[SidebarColumnTrait.self] = newValue }
-    }
-}
-
 extension Route {
     /// The session a route belongs to: every `/session/<id>/…` path, which
     /// is what SessionsList.tsx reads its selected row from.

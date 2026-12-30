@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Search owns the whole content surface, including an empty query, which
 /// shows the conversations last active. Its scrolling and dismissal never
@@ -12,7 +13,7 @@ final class HomeSearchResultsView: UIView {
     /// The results, on their own ground: never home's list, though drawn
     /// as it is, grouped, on UltraList.
     let list = SidebarList()
-    private let pill = UIVisualEffectView(effect: UIGlassEffect())
+    private let pill = UIVisualEffectView(effect: CompatibleVisualEffect.glass())
     private let nothingFound = UILabel()
     /// The pan began with the list at its top, pulling down.
     private var pulling = false
@@ -82,6 +83,7 @@ final class HomeSearchResultsView: UIView {
         let listInsets = UIEdgeInsets(top: insets.top, left: 0, bottom: layout.listBottom, right: 0)
         list.setInsets(listInsets, indicator: listInsets, keepsTop: list.isAtTop)
         pill.setLayoutFrame(layout.nothingFoundPill)
+        CompatibleVisualEffect.setCapsule(on: pill)
         pill.layer.cornerRadius = layout.nothingFoundPill.height / 2
         nothingFound.setLayoutFrame(layout.nothingFound.offsetBy(dx: -layout.nothingFoundPill.minX, dy: -layout.nothingFoundPill.minY))
     }

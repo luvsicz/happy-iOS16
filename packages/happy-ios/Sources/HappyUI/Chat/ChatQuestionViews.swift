@@ -4,6 +4,7 @@ import HappyIcons
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// A piece of text placed by a pure layout and drawn as measured.
 @MainActor
@@ -66,7 +67,7 @@ final class ChatQuestionBannerView: UIView {
         for view in [icon, title, subtitle, trailing, chevron] { addSubview(view) }
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
         isAccessibilityElement = true
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateBorder()
         }
         measure.onApply = { [weak self] in
@@ -74,7 +75,7 @@ final class ChatQuestionBannerView: UIView {
             self?.onNeedsLayout?()
         }
         // A new size is measured when the dock next asks for its height.
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayoutUpTheTree()
         }
     }
@@ -131,7 +132,7 @@ final class ChatQuestionBannerView: UIView {
     var bannerMeasurable: Measurable {
         Measurable { [self] width in
             guard let model else { return .zero }
-            measure.request(ChatDockBarInput(model: model, width: width, text: traitCollection.measuredTextEnvironment))
+            measure.request(ChatDockBarInput(model: model, width: width, text: measuredTextEnvironment))
             return measure.plan?.layout.size ?? .zero
         }
     }
@@ -362,7 +363,7 @@ final class AgentQuestionSheetController: UIViewController, UITextViewDelegate {
             keyboardTracker.heightAnchor.constraint(equalToConstant: 1),
         ])
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.update()
         }
         update()

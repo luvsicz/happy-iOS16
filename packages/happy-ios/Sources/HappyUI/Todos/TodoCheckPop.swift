@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The check-off: over a todo's box, the fill springs in from the middle
 /// and the check mark draws itself, then the view goes. The row under it
@@ -32,7 +33,7 @@ final class TodoCheckPop: UIView {
         mark.frame = bounds
         layer.addSublayer(mark)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A signed-in server whose session ended, in home's place: its name and
 /// one button to sign in again. Nothing of the server is shown, or kept
@@ -9,7 +10,7 @@ import UIKit
 final class ServerSignedOutView: UIView {
     private let title = UILabel()
     private let body = UILabel()
-    let button = UIButton(configuration: .prominentGlass())
+    let button = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration(prominent: true))
 
     init(server: String, signIn: @escaping () -> Void) {
         super.init(frame: .zero)

@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A text-only button (EmptyMainScreen.tsx `secondaryAction`).
 public final class TextActionButton: UIControl {
@@ -140,7 +141,7 @@ public final class NoSessionsView: UIView {
         // in they lay out an empty label, hidden.
         startNewSession.measuredLabelSize = .zero
         showArchived.measuredLabelSize = .zero
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self], action: #selector(traitsChanged))
+        observeTraitCollectionChanges { (owner: Self, _) in owner.traitsChanged() }
     }
 
     @available(*, unavailable)
@@ -156,7 +157,7 @@ public final class NoSessionsView: UIView {
     private var measureInput: NoSessionsMeasureInput {
         var text = TextEnvironment(traitCollection)
         // As its labels draw it: at the designed size unless the screen follows.
-        if !traitCollection[FollowsTextSize.self] { text.scale = .standard }
+        if !happyFollowsTextSize { text.scale = .standard }
         return NoSessionsMeasureInput(
             title: titleLabel.string,
             description: descriptionLabel.string,

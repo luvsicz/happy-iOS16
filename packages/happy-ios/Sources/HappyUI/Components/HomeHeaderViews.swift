@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A blur held part-way, as expo-blur's `intensity` holds it: the effect
 /// is animated in and the animation is paused at `fraction`.
@@ -31,7 +32,7 @@ final class PartialBlurView: UIVisualEffectView {
         self.fraction = fraction
         super.init(effect: nil)
         isUserInteractionEnabled = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.rebuild()
         }
     }
@@ -87,7 +88,7 @@ final class HeaderGlassView: UIView {
         layer.shadowOffset = CGSize(width: 0, height: HeaderGlassShadow.offsetY)
         layer.shadowRadius = HeaderGlassShadow.radius
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyColors()
         }
     }
@@ -145,7 +146,7 @@ final class EdgeBlurView: UIVisualEffectView {
         super.init(effect: UIBlurEffect(style: .regular))
         isUserInteractionEnabled = false
         // A new style rebuilds the material, hidden or not.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.strip()
             self.setNeedsLayout()
         }
@@ -227,7 +228,7 @@ final class HeaderScrimView: UIView {
             addSubview(blur)
         }
         layer.addSublayer(fade)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.setNeedsLayout()
         }
     }

@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import HappyLayout
+import HappyDrawing
 import UIKit
 
 /// Home's search: a field that is the first thing in home's list, inside
@@ -19,7 +20,7 @@ final class HomeSearchField: UIView, UITextFieldDelegate {
 
     let field = HomeSearchTextField()
     /// Closes search: the phone's ✕, or the sidebar's Cancel.
-    let close = UIButton(configuration: .glass())
+    let close = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration())
     let cancel = UIButton(configuration: .plain())
     /// What it looks for, there while it is open; Everything each time it opens.
     let scopes = HomeSearchScopes()
@@ -54,10 +55,10 @@ final class HomeSearchField: UIView, UITextFieldDelegate {
     init(placeholder: String) {
         self.placeholder = placeholder
         super.init(frame: .zero)
-        glass.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: glass)
         glass.isUserInteractionEnabled = false
         fill.backgroundColor = UIColor(Palette.groupedCard)
-        fill.cornerConfiguration = .capsule()
+        CompatibleVisualEffect.setCapsule(on: fill)
         fill.isUserInteractionEnabled = false
         glyph.tintColor = UIColor(Palette.textSecondary)
         glyph.contentMode = .center
@@ -132,6 +133,8 @@ final class HomeSearchField: UIView, UITextFieldDelegate {
         isUserInteractionEnabled = layout.alpha > 0.5
         glass.frame = layout.field
         fill.frame = layout.field
+        CompatibleVisualEffect.setCapsule(on: glass)
+        CompatibleVisualEffect.setCapsule(on: fill)
         fill.alpha = layout.homeAlpha
         glass.effect = isActive ? Self.openGlass : nil
         // At the leading edge, whatever the keyboard's language.
@@ -151,7 +154,7 @@ final class HomeSearchField: UIView, UITextFieldDelegate {
         scopes.layoutIfNeeded()
     }
 
-    private static let openGlass = UIGlassEffect(style: .regular)
+    private static let openGlass = CompatibleVisualEffect.glass()
 
     // MARK: The sidebar's
 

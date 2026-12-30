@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Home's resting dock (HomeDock.tsx with focus mode closed): a frosted
 /// capsule holding the prompt and a send button, over a scrim that rises
@@ -73,7 +74,7 @@ final class HomeDockView: UIView {
         super.init(frame: frame)
         // HomeDock.tsx's prompt is a Text, which scales; the capsule keeps
         // its 56.
-        traitOverrides.followsTextSize = true
+        happyFollowsTextSize = true
         scrim.isHidden = true
         addSubview(scrim)
         shell.layer.shadowColor = UIColor(Palette.shadow).cgColor
@@ -98,7 +99,7 @@ final class HomeDockView: UIView {
         addSubview(sendButton)
         applyPrompt()
         applyAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyAppearance()
         }
     }
@@ -323,7 +324,7 @@ final class HomeDockRowView: UIView {
         applyValue()
         // The link's value is the app's text, at the person's text size;
         // the menu's is the system's body font, which follows on its own.
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             guard self.isLink else { return }
             self.applyValue()
             self.setNeedsLayoutUpTheTree()
@@ -344,7 +345,7 @@ final class HomeDockRowView: UIView {
 
     private func applyValue() {
         if isLink {
-            let style = traitCollection.textEnvironment.map { TextStyles.homeDockRowValue.scaled($0.scale) } ?? TextStyles.homeDockRowValue
+            let style = happyTextEnvironment.map { TextStyles.homeDockRowValue.scaled($0.scale) } ?? TextStyles.homeDockRowValue
             valueLabel.attributedText = style.attributedString(value, color: UIColor(Palette.text), lineBreakMode: .byTruncatingTail)
         } else {
             valueLabel.attributedText = nil

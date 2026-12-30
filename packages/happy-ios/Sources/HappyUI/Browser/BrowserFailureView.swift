@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The page the browser shows instead of one that didn't open, as Safari
 /// and Telegram show theirs: a glyph, what went wrong, a sentence on what
@@ -14,7 +15,7 @@ final class BrowserFailureView: UIView {
     private let icon = UIImageView()
     private let title = StyledLabel(style: TextStyles.browserFailureTitle, color: Palette.text, alignment: .center)
     private let message = StyledLabel(style: TextStyles.browserFailureMessage, color: Palette.textSecondary, alignment: .center)
-    let retry = UIButton(configuration: .glass())
+    let retry = UIButton(configuration: CompatibleVisualEffect.glassButtonConfiguration())
     var retried: (() -> Void)?
 
     override init(frame: CGRect) {
@@ -27,7 +28,7 @@ final class BrowserFailureView: UIView {
         title.accessibilityIdentifier = "browser-error-title"
         title.accessibilityTraits = .header
         message.accessibilityIdentifier = "browser-error-message"
-        var configuration = UIButton.Configuration.glass()
+        var configuration = CompatibleVisualEffect.glassButtonConfiguration()
         configuration.title = Strings.Browser.tryAgain
         configuration.buttonSize = .large
         configuration.cornerStyle = .capsule

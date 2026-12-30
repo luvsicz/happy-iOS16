@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// A view over one slot's bitmap that the screen makes: a thumbnail, a
@@ -225,7 +226,7 @@ final class CardListRowView: ListRowView, UIContextMenuInteractionDelegate, UIGe
         tap.delegate = self
         addGestureRecognizer(tap)
         applyRow()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

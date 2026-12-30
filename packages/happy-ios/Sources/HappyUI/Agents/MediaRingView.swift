@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Telegram's radial status over chat media (`RadialStatusNode`,
 /// `RadialProgressContentNode`), one component for a file on its way out
@@ -78,7 +79,7 @@ final class MediaRingView: UIView {
             disc.addSubview(glyph)
         }
         updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.updateColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateColors() }
     }
 
     @available(*, unavailable)

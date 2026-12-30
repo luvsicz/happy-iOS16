@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// One entry of memory (`GET /v0/memory/entities/:id`): its card, the
@@ -89,7 +90,7 @@ final class MemoryEntityViewController: UIViewController {
                 self?.load()
             }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
     }
@@ -124,11 +125,11 @@ final class MemoryEntityViewController: UIViewController {
         input.words = .current
         input.width = list.contentWidth
         input.height = max(0, list.bounds.height - list.contentInsets.top - list.contentInsets.bottom)
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme
-        input.text = traitCollection.textEnvironment
+        input.text = happyTextEnvironment
         return input
     }
 

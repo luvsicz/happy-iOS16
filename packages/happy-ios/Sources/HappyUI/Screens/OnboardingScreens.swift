@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Restore by showing a QR code to the phone that has the account.
 /// app/(app)/restore/index.tsx.
@@ -182,7 +183,7 @@ public final class RestoreSecretKeyViewController: UIViewController, UITextViewD
             scrollView.addSubview(subview)
         }
         restoreButton.action = { [weak self] in await self?.restore() }
-        registerForTraitChanges(UIView.textSizeTraits) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyInputStyle()
             self.view.setNeedsLayout()
         }
@@ -242,7 +243,7 @@ public final class RestoreSecretKeyViewController: UIViewController, UITextViewD
     /// The key's text, as RN's TextInput draws it: at the person's text
     /// size, what is typed already included.
     private func applyInputStyle() {
-        let style = traitCollection.textEnvironment.map { TextStyles.secretKeyInput.scaled($0.scale) } ?? TextStyles.secretKeyInput
+        let style = happyTextEnvironment.map { TextStyles.secretKeyInput.scaled($0.scale) } ?? TextStyles.secretKeyInput
         let attributes = style.attributes(color: UIColor(Palette.inputText))
         textView.typingAttributes = attributes
         if !textView.text.isEmpty {

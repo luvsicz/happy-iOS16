@@ -75,7 +75,7 @@ final class DictationRecognition {
             self.onTranscript?(transcript)
         }
         choosing = Task { [weak self, recognizer, candidates, audio] in
-            if Self.forcedEngine != .recognizer {
+            if #available(iOS 26.0, macOS 26.0, *), Self.forcedEngine != .recognizer {
                 var analyzer: AnalyzerReader?
                 if candidates.count > 1 {
                     analyzer = await AnalyzerReader.probe(locales: candidates, audio: audio, changed: changed)
@@ -124,7 +124,9 @@ final class DictationRecognition {
     /// Downloads, in the background, the models that listen for these
     /// languages at once, so a later recording can choose between them.
     static func prefetch(_ locales: [Locale]) {
-        Task { await AnalyzerReader.prefetch(locales) }
+        Task {
+            if #available(iOS 26.0, macOS 26.0, *) { await AnalyzerReader.prefetch(locales) }
+        }
     }
 }
 
@@ -139,6 +141,7 @@ private protocol DictationReader: AnyObject {
 // MARK: SpeechAnalyzer
 
 @MainActor
+@available(iOS 26.0, macOS 26.0, *)
 private final class AnalyzerReader: DictationReader {
     private struct Reading: Sendable {
         let text: String

@@ -5,6 +5,7 @@ import HappyLayout
 import HappyStore
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// Signed in: app/(app)/index.tsx and SessionsListWrapper.tsx. Home stays
 /// the navigation root for the whole session and swaps its content as the
@@ -84,7 +85,7 @@ public final class LegacyHomeViewController: UIViewController, ComposeHosting {
         defer { announcement = HomeAnnouncementSlot(in: view, context: context) }
         // No ground as the iPad's sidebar, where the system's sidebar shows.
         applyGround()
-        registerForTraitChanges([SidebarColumnTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyGround()
             self.updateNavigation(animated: false)
         }
@@ -145,7 +146,7 @@ public final class LegacyHomeViewController: UIViewController, ComposeHosting {
     }
 
     private func applyGround() {
-        view.backgroundColor = traitCollection.isSidebarColumn ? .clear : UIColor(Palette.groupedBackground)
+        view.backgroundColor = happyIsSidebarColumn ? .clear : UIColor(Palette.groupedBackground)
     }
 
     /// Something can be started from compose: a computer is linked and,
@@ -361,7 +362,7 @@ public final class LegacyHomeViewController: UIViewController, ComposeHosting {
         guard let state else { return }
         let floating = true
         if floating {
-            let sidebar = traitCollection.isSidebarColumn
+            let sidebar = happyIsSidebarColumn
             navigationItem.leftBarButtonItem = usesDrawer ? menuItem : switcher?.barItem
             switcher?.isTitle = usesDrawer
             navigationItem.titleView = usesDrawer ? switcher?.view : nil

@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A channel's or DM's wallpaper: one seamless 320-point tile of line
 /// doodles, the same on desktop and Android, repeated from the screen's
@@ -16,7 +17,7 @@ final class ChannelWallpaperView: UIView {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         isAccessibilityElement = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.apply() }
+        observeTraitCollectionChanges { (self: Self, _) in self.apply() }
         apply()
     }
 

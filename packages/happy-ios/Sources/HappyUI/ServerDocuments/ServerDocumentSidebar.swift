@@ -30,14 +30,14 @@ final class ServerDocumentSidebar: NSObject, UINavigationControllerDelegate {
         self.host = host
         divider = PanelDivider(on: host.view, label: Strings.Tablet.conversationWidth, identifier: "conversation-divider")
         super.init()
-        // A phone's width, whatever the window's.
-        content.traitOverrides.horizontalSizeClass = .compact
-        content.delegate = self
         panel.backgroundColor = UIColor(Palette.groupedBackground)
         panel.clipsToBounds = true
         panel.accessibilityIdentifier = "server-document-sidebar-panel"
         hairline.backgroundColor = UIColor(Palette.divider)
         host.addChild(content)
+        // A phone's width, whatever the window's.
+        host.setOverrideTraitCollection(UITraitCollection(horizontalSizeClass: .compact), forChild: content)
+        content.delegate = self
         panel.addSubview(content.view)
         // Placed by hand: resized with the panel, a change of size would pass unseen (`place`).
         content.view.autoresizingMask = []

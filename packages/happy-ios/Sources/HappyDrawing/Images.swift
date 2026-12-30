@@ -140,7 +140,7 @@ public final class MarkPicture: NSObject {
     private var failed: (@MainActor () -> Void)?
     private var shown: (@MainActor () -> Void)?
     /// An icon read in the appearance's tone, read again when it changes.
-    private var themeWatch: (view: UIImageView, registration: UITraitChangeRegistration)?
+    private var themeWatch: (view: UIImageView, registration: TraitCollectionObservation)?
 
     public override init() {
         super.init()
@@ -202,13 +202,13 @@ public final class MarkPicture: NSObject {
     }
 
     private func unwatchTheme() {
-        if let themeWatch { themeWatch.view.unregisterForTraitChanges(themeWatch.registration) }
+        if let themeWatch { themeWatch.registration.cancel() }
         themeWatch = nil
     }
 
     /// Reads `again` when `view`'s appearance turns light or dark.
     fileprivate func watchTheme(_ view: UIImageView, again: @escaping @MainActor () -> Void) {
-        let registration = view.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (_: UIImageView, previous: UITraitCollection) in again() }
+        let registration = view.observeTraitCollectionChanges { (_: UIImageView, previous: UITraitCollection) in again() }
         themeWatch = (view, registration)
     }
 

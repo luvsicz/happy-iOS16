@@ -5,6 +5,7 @@ import HappyIcons
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// A vault, as Finder: one screen per folder, pushed as the person
@@ -132,7 +133,7 @@ final class VaultViewController: UIViewController {
             }
             if ancestors.isEmpty, folder.parentId != nil { locate() }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         NotificationCenter.default.addObserver(self, selector: #selector(dayChanged), name: .NSCalendarDayChanged, object: nil)
@@ -327,7 +328,7 @@ final class VaultViewController: UIViewController {
         input.sort = sort
         input.width = list.contentWidth
         input.maxWidth = list.maxWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

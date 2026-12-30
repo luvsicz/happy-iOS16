@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Desktop's Memory page on a phone: the team's memory, read only, as a
 /// graph (`MemoryGraphView`) or as a table of one class at a time
@@ -74,7 +75,7 @@ final class MemoryViewController: UIViewController {
                 take(state)
             }
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.planTable()
             self.showNote()
         }

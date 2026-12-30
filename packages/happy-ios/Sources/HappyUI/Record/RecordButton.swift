@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A view the microphone sits in that changes while it records: the
 /// composer card fades its row as the bar stretches over it.
@@ -101,7 +102,7 @@ final class RecordButton: UIControl {
         accessibilityIdentifier = "record-button"
         applyMode()
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         dictation.onLevel = { [weak self] level in self?.overlay?.setLevel(level) }
         dictation.onTranscript = { [weak self] finalized, volatile in
             self?.onTranscript?(finalized, volatile)

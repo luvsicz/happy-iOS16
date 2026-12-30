@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What one of the composer's model control panels lists, as desktop's
 /// `ComposerModelControl` draws it: a service's heading over its models, a
@@ -174,7 +175,7 @@ final class UsageGaugeView: UIView {
             layer.addSublayer(shape)
         }
         arc.lineCap = .round
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -249,7 +250,7 @@ final class PickerLineView: UIControl {
         bolt.image = Glyphs.image("flash", size: M.bolt).withRenderingMode(.alwaysTemplate)
         bolt.contentMode = .center
         configure()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         applyColors()
     }
 
@@ -482,7 +483,7 @@ final class PickerPanelView: UIView {
     /// The glass, its lines in its content; it comes and goes as the
     /// material does (`effect` to and from nil), never by its alpha.
     let glass = UIVisualEffectView(effect: nil)
-    private let effect = UIGlassEffect(style: .regular)
+    private let effect = CompatibleVisualEffect.glass()
     private(set) var content: PickerContent?
     private(set) var layout: PickerPanelLayout?
     var onTap: ((PickerContent.Line) -> Void)?
@@ -495,7 +496,7 @@ final class PickerPanelView: UIView {
         layer.shadowRadius = M.shadowRadius
         layer.shadowOffset = CGSize(width: 0, height: M.shadowY)
         glass.effect = effect
-        glass.cornerConfiguration = .corners(radius: .fixed(M.radius))
+        CompatibleVisualEffect.setCornerRadius(M.radius, on: glass)
         glass.clipsToBounds = true
         addSubview(glass)
         scrollView.showsHorizontalScrollIndicator = false
@@ -503,7 +504,7 @@ final class PickerPanelView: UIView {
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.delaysContentTouches = false
         glass.contentView.addSubview(scrollView)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
         applyColors()
     }
 

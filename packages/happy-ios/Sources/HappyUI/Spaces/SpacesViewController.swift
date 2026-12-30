@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 final class SpacesViewController: UIViewController, UISearchResultsUpdating {
     private typealias W = Strings.Spaces
@@ -65,7 +66,7 @@ final class SpacesViewController: UIViewController, UISearchResultsUpdating {
             }
             return true
         })
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in self.update() }
+        observeTraitCollectionChanges { (self: Self, _) in self.update() }
         var offered = session.snapshot.references.servesSpaces
         access = session.watch { [weak self] snapshot in
             let enabled = snapshot.references.servesSpaces
@@ -137,7 +138,7 @@ final class SpacesViewController: UIViewController, UISearchResultsUpdating {
     private func update() {
         input.width = list.contentWidth
         input.maxWidth = ContentWidth.maxWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = max(1, traitCollection.displayScale)
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

@@ -229,7 +229,7 @@ final class EntityIconPickerViewController: UIViewController, UITextFieldDelegat
 
         showPreview()
         // Dark mode draws the tiles, the preview and the rings in its own tones.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.showColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.showColors() }
         Task { [weak self] in
             guard let catalog = await self?.catalog(), let self else { return }
             take(catalog)

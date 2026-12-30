@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The question the agent waits on, docked above the composer's card
 /// (`QuestionDockLayout`): its header, its words, and an option per
@@ -37,7 +38,7 @@ final class QuestionDockView: UIView {
         question.numberOfLines = 0
         surface.addSubview(question)
         applyAppearance()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyAppearance() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyAppearance() }
     }
 
     @available(*, unavailable)

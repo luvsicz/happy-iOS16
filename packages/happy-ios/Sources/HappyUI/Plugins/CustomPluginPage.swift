@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The page of a plugin made on the server, read-only: its picture and
 /// name, what it does, whether it is only the reader's, and the way to its
@@ -48,7 +49,7 @@ final class CustomPluginViewController: UIViewController, AnalyticsPlaced {
             if let read = session.plugins.state.catalog?.custom(plugin.id) { plugin = read }
             render()
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _: UITraitCollection) in self.render() }
+        observeTraitCollectionChanges { (self: Self, _: UITraitCollection) in self.render() }
         render()
     }
 

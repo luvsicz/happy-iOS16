@@ -4,6 +4,7 @@ import HappyCore
 import HappyLayout
 import HappyStore
 import UIKit
+import HappyDrawing
 import HappyWire
 import UltraView
 
@@ -314,12 +315,12 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
         // composer each carry the trait and measure their text off main at
         // it; the composer and the worktree tab strip follow on their own
         // (docs/DYNAMIC-TYPE.md).
-        list.traitOverrides.followsTextSize = true
-        list.registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { [weak self] (_: ChatListView, _) in
+        list.happyFollowsTextSize = true
+        list.observeTraitCollectionChanges { [weak self] (_: ChatListView, _) in
             self?.scheduleMeasure()
         }
         view.addSubview(list)
-        placeholder.traitOverrides.followsTextSize = true
+        placeholder.happyFollowsTextSize = true
         placeholder.isHidden = true
         placeholder.onAction = { [weak self] in self?.placeholderAction() }
         view.addSubview(placeholder)
@@ -348,12 +349,12 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
         headerScrim.presence = 0
         view.addSubview(headerScrim)
         cliWarning.isHidden = true
-        cliWarning.traitOverrides.followsTextSize = true
+        cliWarning.happyFollowsTextSize = true
         cliWarning.onNeedsLayout = { [weak self] in self?.view.setNeedsLayout() }
         cliWarning.addTarget(self, action: #selector(dismissCliWarning), for: .touchUpInside)
         view.addSubview(cliWarning)
         view.addSubview(scrim)
-        registerForTraitChanges([UITraitHorizontalSizeClass.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.dockChanged()
         }
     }
@@ -372,7 +373,7 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
         questionBanner.onNeedsLayout = { [weak self] in self?.dockBarMeasured() }
         rigActivity.onNeedsLayout = { [weak self] in self?.dockBarMeasured() }
         for bar in [inactiveHint, goalBar, questionBanner, rigActivity] as [UIView] {
-            bar.traitOverrides.followsTextSize = true
+            bar.happyFollowsTextSize = true
         }
         dock.addSubview(inactiveHint)
         dock.addSubview(goalBar)
@@ -808,7 +809,7 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
         layoutScreen(keyboard: insetMotion)
         ultraKeyboard?.refresh()
         updatePermissionListMaxHeight()
-        if list.contentWidth != sentRowsView.width || list.traitCollection.textEnvironment != sentRowsView.text.environment {
+        if list.contentWidth != sentRowsView.width || list.happyTextEnvironment != sentRowsView.text.environment {
             scheduleMeasure()
         }
     }
@@ -1999,7 +2000,7 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
     /// has the new one.
     private func applyRows(_ update: ChatRowsUpdate) -> Bool {
         if update.list != nil,
-           update.width != list.contentWidth || update.text != list.traitCollection.textEnvironment {
+           update.width != list.contentWidth || update.text != list.happyTextEnvironment {
             return false
         }
         ApplyPerf.measure(.chatList) {
@@ -2066,7 +2067,7 @@ final class LegacyChatViewController: UIViewController, ChatListViewDelegate, Ch
         let view = ChatRowsView(
             width: list.contentWidth,
             maxContentWidth: maxContentWidth,
-            text: ChatRowText(environment: list.traitCollection.textEnvironment, words: words),
+            text: ChatRowText(environment: list.happyTextEnvironment, words: words),
             permissionListMaxHeight: permissionListMaxHeight,
             inForeground: inForeground,
             permissionBusy: permissionBusy,
@@ -2451,7 +2452,7 @@ final class ChatScrimView: UIView {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         update()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.update()
         }
     }
@@ -2493,7 +2494,7 @@ final class ChatScrollButton: UIControl {
         accessibilityLabel = L.native_chat_scrollToBottom
         accessibilityTraits = .button
         updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateColors()
         }
     }

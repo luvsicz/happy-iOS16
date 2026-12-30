@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// What a vault's Trash slots derive from.
@@ -105,7 +106,7 @@ final class VaultTrashViewController: UIViewController {
                 return true
             }
         })
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
     }
@@ -123,7 +124,7 @@ final class VaultTrashViewController: UIViewController {
         var input = VaultTrashInput(words: .current)
         input.width = list.contentWidth
         input.maxWidth = list.maxWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

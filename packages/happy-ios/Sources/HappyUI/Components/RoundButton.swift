@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// components/RoundButton.tsx: a filled pill or a text action, stretched to
 /// the width it is given. `action` runs async and shows a spinner meanwhile;
@@ -203,7 +204,7 @@ public final class RoundButton: UIControl {
         isAccessibilityElement = true
         accessibilityTraits = .button
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.updateBackground() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateBackground() }
     }
 
     @available(*, unavailable)
@@ -239,7 +240,7 @@ public final class RoundButton: UIControl {
         }
         if let glassView {
             glassView.frame = background.frame
-            glassView.cornerConfiguration = .corners(radius: .fixed(Double(layout.cornerRadius)))
+            CompatibleVisualEffect.setCornerRadius(layout.cornerRadius, on: glassView)
         }
         placeLabel(layout.label)
         iconView.isHidden = layout.icon == nil
@@ -296,9 +297,8 @@ public final class RoundButton: UIControl {
         label.color = prominent ? Palette.roundButtonText : glass == .regular || isOutlined ? Palette.text : Palette.textSecondary
         spinner.color = UIColor(label.color)
         if let glass, !isOutlined {
-            let effect = UIGlassEffect(style: .regular)
-            if glass == .prominent { effect.tintColor = UIColor(Palette.roundButtonFill) }
-            let view = UIVisualEffectView(effect: effect)
+            let tint = glass == .prominent ? UIColor(Palette.roundButtonFill) : nil
+            let view = UIVisualEffectView(effect: CompatibleVisualEffect.glass(tintColor: tint))
             view.isUserInteractionEnabled = false
             insertSubview(view, aboveSubview: background)
             glassView = view

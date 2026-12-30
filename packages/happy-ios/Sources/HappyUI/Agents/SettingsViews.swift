@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A round glass control in Settings' bar, as Telegram's bar buttons are
 /// (iOS's own glass, interactive, so a touch swells it).
@@ -10,9 +11,7 @@ final class GlassView: UIView {
     private let glass: UIVisualEffectView
 
     override init(frame: CGRect) {
-        let effect = UIGlassEffect(style: .regular)
-        effect.isInteractive = true
-        glass = UIVisualEffectView(effect: effect)
+        glass = UIVisualEffectView(effect: CompatibleVisualEffect.glass(isInteractive: true))
         content = glass.contentView
         super.init(frame: frame)
         addSubview(glass)
@@ -23,7 +22,7 @@ final class GlassView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         glass.frame = bounds
-        glass.cornerConfiguration = .corners(radius: .fixed(Double(bounds.height / 2)))
+        CompatibleVisualEffect.setCornerRadius(bounds.height / 2, on: glass)
     }
 }
 
@@ -216,7 +215,7 @@ final class ProfileCarouselView: UIView, UIScrollViewDelegate {
                 picture.tintColor = UIColor(Palette.settingsText)
                 picture.backgroundColor = UIColor(Palette.settingsAddFill)
             }
-            registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.colorRing() }
+            observeTraitCollectionChanges { (self: Self, _) in self.colorRing() }
             colorRing()
         }
 

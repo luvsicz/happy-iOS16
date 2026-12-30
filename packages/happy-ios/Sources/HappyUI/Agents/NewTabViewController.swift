@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The New Tab page, which compose opens: one plain list of what to start
 /// or go to, each row opening its own screen over this one, and nothing
@@ -74,7 +75,7 @@ final class NewTabViewController: UIViewController, ComposeStep {
                 showAvailable()
             }
         }
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.view.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.view.setNeedsLayout() }
         showAvailable()
     }
 

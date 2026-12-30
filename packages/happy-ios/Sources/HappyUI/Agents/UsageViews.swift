@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// Settings › Usage's type, measured where the layouts need it.
 @MainActor
@@ -46,7 +47,7 @@ final class UsagePlotView: UIView {
         isOpaque = false
         backgroundColor = .clear
         contentMode = .redraw
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.setNeedsDisplay() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsDisplay() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -207,7 +208,7 @@ final class UsageCalloutView: UIView {
         total.font = UsageType.calloutText
         for label in [title, total] { addSubview(label) }
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -296,7 +297,7 @@ final class UsageAccountView: UIView {
         strip.accessibilityIdentifier = "usage-strip:\(id)"
         for view in [name, plan, strip] as [UIView] { addSubview(view) }
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.applyColors() }
+        observeTraitCollectionChanges { (self: Self, _) in self.applyColors() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

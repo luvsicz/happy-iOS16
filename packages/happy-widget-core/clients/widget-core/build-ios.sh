@@ -23,7 +23,7 @@ cd "$here"
 target_dir="${CARGO_TARGET_DIR:-$here/target}"
 export CARGO_TARGET_DIR="$target_dir"
 # The deployment target the app has, so the static library links without warnings.
-export IPHONEOS_DEPLOYMENT_TARGET=26.0
+export IPHONEOS_DEPLOYMENT_TARGET=16.0
 # uniffi-bindgen's templates fail to resolve through /var's symlink to /private/var.
 CARGO_HOME="$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)"
 export CARGO_HOME
@@ -68,7 +68,7 @@ import PackageDescription
 // Written by build-ios.sh: the widget core's static library and its generated Swift bindings.
 let package = Package(
     name: "HappyWidgetCore",
-    platforms: [.iOS(.v26), .macOS(.v14)],
+    platforms: [.iOS(.v16), .macOS(.v14)],
     products: [.library(name: "HappyWidgetCore", targets: ["HappyWidgetCore"])],
     targets: [
         .binaryTarget(name: "HappyWidgetCoreFFI", path: "HappyWidgetCoreFFI.xcframework"),

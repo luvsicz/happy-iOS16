@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// What home's search looks for (`Search.Scope`), a row under the open
 /// field that scrolls sideways (`SearchScopesLayout`): the picked one in a
@@ -43,7 +44,7 @@ final class HomeSearchScopes: UIView {
         applyFont()
         applyGround()
         show()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.applyFont()
             self.laidOut = nil
             self.setNeedsLayout()
@@ -134,7 +135,7 @@ final class HomeSearchScopes: UIView {
         init(_ scope: Scope) {
             self.scope = scope
             super.init(frame: .zero)
-            capsule.cornerConfiguration = .capsule()
+            CompatibleVisualEffect.setCapsule(on: capsule)
             capsule.isUserInteractionEnabled = false
             label.text = scope.label
             label.textAlignment = .center
@@ -169,6 +170,7 @@ final class HomeSearchScopes: UIView {
         override func layoutSubviews() {
             super.layoutSubviews()
             capsule.frame = SearchScopesLayout.capsule(in: bounds.size)
+            CompatibleVisualEffect.setCapsule(on: capsule)
             label.frame = capsule.frame
         }
     }

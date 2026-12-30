@@ -3,6 +3,7 @@ import HappyAnalytics
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// A todo list artifact, as desktop's todo list: "Add a todo" at the top, the
@@ -144,7 +145,7 @@ final class TodoListViewController: UIViewController, UITextFieldDelegate, UIGes
                 return true
             }
         }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.updateInput()
         }
         accessWatch = session.watchAccess { [weak self] in
@@ -181,8 +182,12 @@ final class TodoListViewController: UIViewController, UITextFieldDelegate, UIGes
         updateInput()
     }
 
+    func serverUnavailable(_ content: CompatibleUnavailableContent) {
+        setCompatibleUnavailableContent(content)
+    }
+
     private func setUpEditor() {
-        editor.font = Fonts.ui(.regular, size: TodoMetrics.textSize * (traitCollection.textEnvironment?.scale.multiplier ?? 1))
+        editor.font = Fonts.ui(.regular, size: TodoMetrics.textSize * (happyTextEnvironment?.scale.multiplier ?? 1))
         editor.textColor = UIColor(Palette.text)
         editor.clearButtonMode = .whileEditing
         editor.autocapitalizationType = .sentences
@@ -254,7 +259,7 @@ final class TodoListViewController: UIViewController, UITextFieldDelegate, UIGes
         var input = TodoListInput()
         input.mode = mode
         input.width = list.contentWidth
-        input.scale = traitCollection.textEnvironment?.scale.multiplier ?? 1
+        input.scale = happyTextEnvironment?.scale.multiplier ?? 1
         input.displayScale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
         input.dark = traitCollection.userInterfaceStyle == .dark
         input.theme = traitCollection.theme

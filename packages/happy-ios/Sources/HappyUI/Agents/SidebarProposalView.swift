@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// C-311 SidebarProposal: a sidebar Prioritizing proposed, drawn by the
 /// sidebar's own rows at their full height, with "Keep mine" and "Use this
@@ -72,7 +73,7 @@ final class SidebarProposalView: UIView {
 
         for view in [titleLabel, versionLabel, ground, keep, use, noticeLabel, statusLabel] { addSubview(view) }
         updateBorder()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.updateBorder() }
+        observeTraitCollectionChanges { (self: Self, _) in self.updateBorder() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -174,7 +175,7 @@ final class ProposalButton: UIControl {
         isAccessibilityElement = true
         accessibilityTraits = .button
         update()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (self: Self, _) in self.update() }
+        observeTraitCollectionChanges { (self: Self, _) in self.update() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

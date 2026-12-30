@@ -2,6 +2,7 @@
 import HappyCore
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A row of the New Tab page: its animated emoji, its name over one line of
 /// what it does, with no chevron and no line between rows (Steve). The
@@ -34,7 +35,7 @@ final class NewTabRow: UIControl {
         isAccessibilityElement = true
         accessibilityLabel = text
         accessibilityValue = words
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.setNeedsLayout() }
+        observeTraitCollectionChanges { (self: Self, _) in self.setNeedsLayout() }
         showState()
     }
 

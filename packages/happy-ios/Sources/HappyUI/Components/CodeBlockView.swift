@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// components/CodeView.tsx as info.tsx places it in a group: Menlo 12/18 on
 /// `surfaceHigh`, radius 6, padding 12, inset 16 with 12 below.
@@ -31,7 +32,7 @@ final class CodeBlockView: UIView {
         box.layer.cornerRadius = CodeBlockLayout.Metrics.cornerRadius
         addSubview(box)
         measure.onApply = { [weak self] in self?.planApplied() }
-        registerForTraitChanges(UIView.textSizeTraits + [UITraitDisplayScale.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             self.requestPlan()
         }
     }
@@ -87,7 +88,7 @@ final class CodeBlockView: UIView {
 
     private func requestPlan() {
         guard let width else { return }
-        measure.request(CodeBlockInput(code: code, width: width, text: traitCollection.measuredTextEnvironment))
+        measure.request(CodeBlockInput(code: code, width: width, text: measuredTextEnvironment))
     }
 
     private func planApplied() {

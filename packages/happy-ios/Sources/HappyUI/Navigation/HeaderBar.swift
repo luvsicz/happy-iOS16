@@ -39,7 +39,7 @@ enum HeaderBar {
     /// top edge softly. Screens whose scroll view is a child's need it said.
     static func edge(_ scrollView: UIScrollView, in controller: UIViewController) {
         if #available(iOS 26.0, *) { scrollView.topEdgeEffect.style = .soft }
-        controller.setContentScrollView(scrollView, for: .top)
+        if #available(iOS 18.0, *) { controller.setContentScrollView(scrollView, for: .top) }
     }
 
     /// `items` in `Trailing`'s order, as `rightBarButtonItems` wants them:

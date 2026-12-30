@@ -3,6 +3,7 @@ import HappyCore
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// A setup step's card in Happy Cloud's onboarding chat: a bigger bubble of
 /// the agent's, on the bubbles' glass with their corners and their ink
@@ -113,7 +114,7 @@ final class SetupStepCardView: UIView {
             guard let self, let card else { return }
             pressed(Strings.SetupSteps.words(card).secondaryAction)
         }
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+        observeTraitCollectionChanges { (self: Self, _) in
             if let card = self.card { self.draw(card) }
         }
     }

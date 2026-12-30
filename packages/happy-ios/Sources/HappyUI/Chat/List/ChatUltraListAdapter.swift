@@ -2,6 +2,7 @@
 import HappyIcons
 import HappyLayout
 import UIKit
+import HappyDrawing
 import UltraView
 
 /// The existing row plans are immutable and measured off main. UltraView
@@ -450,7 +451,7 @@ final class ChatUltraListAdapter {
             self?.land()
             self?.onScroll?()
         }
-        list.registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self, UITraitDisplayScale.self]) { [weak self] (_: UltraListView, _) in
+        list.observeTraitCollectionChanges { [weak self] (_: UltraListView, _) in
             guard let self, let latest = self.latest else { return }
             self.rows.removeAll()
             self.apply(latest, animated: false)
