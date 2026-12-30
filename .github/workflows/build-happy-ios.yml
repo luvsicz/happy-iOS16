@@ -127,6 +127,7 @@ jobs:
             -skipPackageUpdates \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
+            -jobs 2 \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Inspect every embedded arm64 Mach-O binary
