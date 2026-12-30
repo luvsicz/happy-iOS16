@@ -149,7 +149,7 @@ jobs:
           : > "$RUNNER_TEMP/happy-macho-minimums.txt"
           while IFS= read -r -d '' candidate; do
             if ! file -b "$candidate" | rg -q 'Mach-O'; then continue; fi
-            lipo -verify_arch arm64 "$candidate"
+            lipo "$candidate" -verify_arch arm64
             build_info="$RUNNER_TEMP/happy-vtool.txt"
             xcrun vtool -show-build -arch arm64 "$candidate" > "$build_info"
             rg -q 'platform IOS' "$build_info"
