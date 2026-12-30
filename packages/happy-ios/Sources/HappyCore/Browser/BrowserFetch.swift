@@ -1,5 +1,6 @@
 #if canImport(Network)
 import Foundation
+import CFNetwork
 import Network
 
 /// Single resources (a document's pictures) fetched as the in-app browser
@@ -79,11 +80,25 @@ public actor BrowserFetcher {
             let proxy = BrowserProxy(client: client, scope: .workspace(id: try await workspaceID()))
             let port = try await proxy.start()
             guard let endpointPort = NWEndpoint.Port(rawValue: port) else { await proxy.stop(); throw BrowserError.unavailable }
-            var settings = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .ipv4(.loopback), port: endpointPort))
-            settings.allowFailover = false
-            settings.applyCredential(username: proxy.username, password: proxy.password)
             let configuration = URLSessionConfiguration.ephemeral
-            configuration.proxyConfigurations = [settings]
+            if #available(iOS 17.0, *) {
+                var settings = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .ipv4(.loopback), port: endpointPort))
+                settings.allowFailover = false
+                settings.applyCredential(username: proxy.username, password: proxy.password)
+                configuration.proxyConfigurations = [settings]
+            } else {
+                // URLSession's CFNetwork proxy settings remain available on
+                // iOS 16. Keep both schemes on the authenticated loopback
+                // proxy; this must never fall back to the phone's network.
+                configuration.connectionProxyDictionary = [
+                    kCFNetworkProxiesHTTPEnable as String: 1,
+                    kCFNetworkProxiesHTTPProxy as String: "127.0.0.1",
+                    kCFNetworkProxiesHTTPPort as String: port,
+                    kCFNetworkProxiesHTTPSEnable as String: 1,
+                    kCFNetworkProxiesHTTPSProxy as String: "127.0.0.1",
+                    kCFNetworkProxiesHTTPSPort as String: port,
+                ]
+            }
             configuration.urlCache = nil
             configuration.httpCookieStorage = nil
             configuration.httpShouldSetCookies = false

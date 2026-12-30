@@ -137,7 +137,10 @@ public final class UserEnvironmentReports: @unchecked Sendable {
     /// until this launch's client tools are registered, that is all an agent
     /// has to find the app by.
     public var sendingDeviceId: String? {
-        let (served, deviceId) = lock.withLock { (served, deviceId) }
+        let snapshot = lock.withLock { () -> (served: Bool?, deviceId: String?) in
+            (self.served, self.deviceId)
+        }
+        let (served, deviceId) = snapshot
         if let served { return served ? deviceId : nil }
         return health.said?["capabilities"]?["userEnvironment"]?.boolValue == true ? device?() : nil
     }

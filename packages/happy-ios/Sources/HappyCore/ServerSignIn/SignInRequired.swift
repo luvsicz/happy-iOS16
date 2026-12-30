@@ -60,11 +60,11 @@ public final class NoRedirectURLSessionTransport: NSObject, HTTPTransport, URLSe
     private func task(_ request: URLRequest, _ done: @escaping @Sendable (Result<(Data, URLResponse), any Error>) -> Void) -> (URLSession, URLSessionTask) {
         let (session, old, task): (URLSession, URLSession?, URLSessionTask) = lock.withLock {
             var old: URLSession?
-            if heard.duration(to: .now) > quiet { old = session; session = nil }
-            if session == nil { heard = .now }
+            if heard.duration(to: .now) > quiet { old = self.session; self.session = nil }
+            if self.session == nil { heard = .now }
             // No delegate of its own, which it would hold on to: each task has one.
-            let current = session ?? URLSession(configuration: configuration)
-            session = current
+            let current = self.session ?? URLSession(configuration: configuration)
+            self.session = current
             let task = current.dataTask(with: request) { data, response, error in
                 if let response, error == nil { done(.success((data ?? Data(), response))) }
                 else { done(.failure(error ?? URLError(.badServerResponse))) }

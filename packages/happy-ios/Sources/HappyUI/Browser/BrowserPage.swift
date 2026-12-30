@@ -17,6 +17,7 @@ final class BrowserPage {
     /// Why the proxy refused tunnels, for the error page.
     var refusals: BrowserRefusals { proxy.refusals }
 
+    @available(iOS 17.0, *)
     private init(url: URL, proxy: BrowserProxy, port: UInt16, rules: WKContentRuleList) {
         self.url = url; self.proxy = proxy; self.port = port
         configuration = WKWebViewConfiguration()
@@ -26,6 +27,7 @@ final class BrowserPage {
         configureProxy()
     }
 
+    @available(iOS 17.0, *)
     private func configureProxy() {
         var settings = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: port)!))
         settings.allowFailover = false
@@ -41,7 +43,8 @@ final class BrowserPage {
         let now = try await proxy.revive(anew: anew)
         guard now != port else { return }
         port = now
-        configureProxy()
+        if #available(iOS 17.0, *) { configureProxy() }
+        else { throw BrowserError.unavailable }
     }
 
     static func artifact(client: AgentClient, _ source: ArtifactSource, version: Int, entry: String) async throws -> BrowserPage {
@@ -121,6 +124,10 @@ final class BrowserPage {
     /// A link to the loopback opens on its alias: the computer's loopback.
     private static func start(url: URL, proxy: BrowserProxy) async throws -> BrowserPage {
         do {
+            // WebKit exposed per-data-store proxy configuration in iOS 17.
+            // Never load these pages directly on iOS 16: that would bypass
+            // the workspace/agent network policy enforced by BrowserProxy.
+            guard #available(iOS 17.0, *) else { throw BrowserError.unavailable }
             let rules = try await phoneRules()
             return BrowserPage(url: BrowserPolicy.Loopback.alias(url) ?? url, proxy: proxy, port: try await proxy.start(), rules: rules)
         } catch { await proxy.stop(); throw error }
