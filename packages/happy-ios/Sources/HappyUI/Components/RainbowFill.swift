@@ -8,7 +8,10 @@ import UIKit
 /// under Reduce Motion. A `RoundButton` draws it with `rainbow`.
 final class RainbowFill: UIView {
     /// theme.css's rainbow, back to its first colour so the drift loops.
-    static let colors: [UIColor] = [0xE11D48, 0xEA580C, 0xB45309, 0x15803D, 0x0369A1, 0x6D28D9, 0xBE185D, 0xE11D48].map(color)
+    static let colors: [UIColor] = [
+        color(0xE11D48), color(0xEA580C), color(0xB45309), color(0x15803D),
+        color(0x0369A1), color(0x6D28D9), color(0xBE185D), color(0xE11D48),
+    ]
     private static func color(_ hex: UInt32) -> UIColor {
         let red = CGFloat((hex >> 16) & 0xFF) / 255
         let green = CGFloat((hex >> 8) & 0xFF) / 255

@@ -63,7 +63,14 @@ final class Dictation {
     }
 
     private static var microphonePermission: AVAudioSession.RecordPermission {
-        if #available(iOS 17.0, *) { return AVAudioApplication.shared.recordPermission }
+        if #available(iOS 17.0, *) {
+            switch AVAudioApplication.shared.recordPermission {
+            case .undetermined: return .undetermined
+            case .denied: return .denied
+            case .granted: return .granted
+            @unknown default: return .undetermined
+            }
+        }
         return AVAudioSession.sharedInstance().recordPermission
     }
 
