@@ -29,7 +29,7 @@ final class HostedGenUIPrimaryButtonTests: XCTestCase {
     private func show(_ props: String = "", dark: Bool, theme: CustomTheme? = nil, runs: GenUIRuns = .reporting, icon: Bool = true) async throws {
         ActiveTheme.current = theme
         window.overrideUserInterfaceStyle = dark ? .dark : .light
-        window.traitOverrides[ThemeTrait.self] = theme
+        window.happyTheme = theme
         window.rootViewController?.view.backgroundColor = UIColor(Palette.cardFill)
         let json = #"{"genuiRender":1,"root":"card","elements":{"card":{"type":"box","props":{"role":"card","gap":"blocks"},"children":["b"]},"b":{"type":"button","props":{"label":"MMMMMMMM","action":{"type":"message","text":"go"}\#(icon ? #","icon":"check""# : "")\#(props)}}}}"#
         let planner = GenUIPlanner(document: try XCTUnwrap(GenUIRenderDocument.parse(Data(json.utf8))), traits: GenUITraits(text: nil, displayScale: 3))
@@ -148,7 +148,7 @@ final class HostedGenUIPrimaryButtonTests: XCTestCase {
         let other = theme(.dark, [.buttonPrimaryBackground: "#7a0040", .buttonPrimaryTint: "#ffeeff"])
         try await show(#","variant":"primary""#, dark: true)
         ActiveTheme.current = other
-        window.traitOverrides[ThemeTrait.self] = other
+        window.happyTheme = other
         try await settle()
         assertNear(try look().fill, "#7a0040", "the new theme's")
     }
