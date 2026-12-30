@@ -95,18 +95,18 @@ public final class NoRedirectURLSessionTransport: NSObject, HTTPTransport, URLSe
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 let used = Used()
-                let (session, task) = task(request) { [self] result in
+                let (usedSession, task) = task(request) { [self] result in
                     let failed = if case .failure(let error) = result { (error as? URLError)?.code != .cancelled } else { false }
                     let old: URLSession? = lock.withLock {
-                        guard let session, ObjectIdentifier(session) == used.session else { return nil }
-                        if failed { self.session = nil; return session }
+                        guard let current = self.session, ObjectIdentifier(current) == used.session else { return nil }
+                        if failed { self.session = nil; return current }
                         if case .success = result { heard = .now }
                         return nil
                     }
                     old?.finishTasksAndInvalidate()
                     continuation.resume(with: result)
                 }
-                used.session = ObjectIdentifier(session)
+                used.session = ObjectIdentifier(usedSession)
                 running.start(task)
             }
         } onCancel: { running.cancel() }
