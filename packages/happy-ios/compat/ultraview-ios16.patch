@@ -42,6 +42,30 @@ index 26de1ac..8301ae9 100644
 @@ -77 +77 @@ final class IDGenerator: Sendable {
 -    private let value = Atomic<UInt64>(0)
 +    private let value = ManagedAtomic<UInt64>(0)
+diff --git a/Sources/UltraSynchronization/Mutex.swift b/Sources/UltraSynchronization/Mutex.swift
+new file mode 100644
+--- /dev/null
++++ b/Sources/UltraSynchronization/Mutex.swift
+@@ -0,0 +1,19 @@
++import Foundation
++
++/// iOS 16 replacement for the standard library's Synchronization.Mutex.
++/// The lock is never recursive, and the protected value is only accessed
++/// while the lock is held.
++public final class Mutex<Value>: @unchecked Sendable {
++    private let lock = NSLock()
++    private var value: Value
++
++    public init(_ value: consuming Value) {
++        self.value = value
++    }
++
++    public func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
++        lock.lock()
++        defer { lock.unlock() }
++        return try body(&value)
++    }
++}
 diff --git a/Sources/UltraCore/Node/NodeState.swift b/Sources/UltraCore/Node/NodeState.swift
 index 3da943d..8a22c29 100644
 --- a/Sources/UltraCore/Node/NodeState.swift
