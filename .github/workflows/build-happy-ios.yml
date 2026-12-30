@@ -56,6 +56,7 @@ jobs:
             --output "$RUNNER_TEMP/xcodegen.zip"
           ditto -x -k "$RUNNER_TEMP/xcodegen.zip" "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
           xcodegen --version
 
       - name: Install ripgrep
@@ -66,6 +67,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ripgrep"
           tar -xzf "$RUNNER_TEMP/ripgrep.tar.gz" -C "$RUNNER_TEMP/ripgrep" --strip-components=1
           echo "$RUNNER_TEMP/ripgrep" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/ripgrep:$PATH"
           rg --version
 
       - name: Install Rust for iOS native cores
