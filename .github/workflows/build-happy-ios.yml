@@ -55,7 +55,7 @@ jobs:
             https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip \
             --output "$RUNNER_TEMP/xcodegen.zip"
           ditto -x -k "$RUNNER_TEMP/xcodegen.zip" "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           xcodegen --version
 
       - name: Install ripgrep
