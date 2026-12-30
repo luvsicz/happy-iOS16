@@ -52,6 +52,9 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Install ripgrep
+        run: brew install ripgrep
+
       - name: Install Rust for iOS native cores
         run: |
           rustc --version
