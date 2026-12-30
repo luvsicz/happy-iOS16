@@ -42,6 +42,9 @@ index 26de1ac..8301ae9 100644
 @@ -77 +77 @@ final class IDGenerator: Sendable {
 -    private let value = Atomic<UInt64>(0)
 +    private let value = ManagedAtomic<UInt64>(0)
+@@ -80 +80 @@ final class IDGenerator: Sendable {
+-        value.add(1, ordering: .relaxed).newValue
++        value.wrappingIncrementThenLoad(ordering: .relaxed)
 diff --git a/Sources/UltraSynchronization/Mutex.swift b/Sources/UltraSynchronization/Mutex.swift
 new file mode 100644
 --- /dev/null
@@ -92,6 +95,12 @@ index 8afa8d0..acafa55 100644
 -    private let publishedState = Atomic<UInt8>(0)
 +    let displaySentinel = ManagedAtomic<UInt64>(0)
 +    private let publishedState = ManagedAtomic<UInt8>(0)
+@@ -295 +295 @@ open class UltraNode: @unchecked Sendable {
+-        displaySentinel.add(1, ordering: .relaxed)
++        displaySentinel.wrappingIncrement(ordering: .relaxed)
+@@ -309 +309 @@ open class UltraNode: @unchecked Sendable {
+-            displaySentinel.add(1, ordering: .relaxed)
++            displaySentinel.wrappingIncrement(ordering: .relaxed)
 diff --git a/Sources/UltraCore/Pipeline/Commit.swift b/Sources/UltraCore/Pipeline/Commit.swift
 index fed6195..871b1e5 100644
 --- a/Sources/UltraCore/Pipeline/Commit.swift
@@ -122,6 +131,12 @@ index 4cc1ae0..abc276f 100644
 @@ -67 +67 @@ public final class Diagnostics: Sendable {
 -    private func record(_ total: borrowing Atomic<Int>, _ onMain: borrowing Atomic<Int>, _ what: StaticString) {
 +    private func record(_ total: borrowing ManagedAtomic<Int>, _ onMain: borrowing ManagedAtomic<Int>, _ what: StaticString) {
+@@ -68,3 +68,3 @@ public final class Diagnostics: Sendable {
+-        total.add(1, ordering: .relaxed)
++        total.wrappingIncrement(ordering: .relaxed)
+         if Thread.isMainThread {
+-            onMain.add(1, ordering: .relaxed)
++            onMain.wrappingIncrement(ordering: .relaxed)
 diff --git a/Sources/UltraCore/Pipeline/ParallelWork.swift b/Sources/UltraCore/Pipeline/ParallelWork.swift
 index 57a6b23..4902f06 100644
 --- a/Sources/UltraCore/Pipeline/ParallelWork.swift
@@ -143,6 +158,18 @@ index f985337..66a602e 100644
 @@ -70 +71 @@ final class Renderer: @unchecked Sendable {
 -    let passCount = Atomic<Int>(0)
 +    let passCount = ManagedAtomic<Int>(0)
+@@ -120 +120 @@ final class Renderer: @unchecked Sendable {
+-        node.displaySentinel.add(1, ordering: .relaxed)
++        node.displaySentinel.wrappingIncrement(ordering: .relaxed)
+@@ -198 +198 @@ final class Renderer: @unchecked Sendable {
+-        passCount.add(1, ordering: .relaxed)
++        passCount.wrappingIncrement(ordering: .relaxed)
+@@ -414 +414 @@ final class Renderer: @unchecked Sendable {
+-        node.displaySentinel.add(1, ordering: .relaxed)
++        node.displaySentinel.wrappingIncrement(ordering: .relaxed)
+@@ -547 +547 @@ final class Renderer: @unchecked Sendable {
+-            node.displaySentinel.add(1, ordering: .relaxed)
++            node.displaySentinel.wrappingIncrement(ordering: .relaxed)
 diff --git a/Sources/UltraCore/UIKit/CoreTextMeasurer.swift b/Sources/UltraCore/UIKit/CoreTextMeasurer.swift
 index c244af4..4b64001 100644
 --- a/Sources/UltraCore/UIKit/CoreTextMeasurer.swift
@@ -272,6 +299,12 @@ index fa9749b..f8201a1 100644
 @@ -178 +178 @@ private final class MutationCount: Sendable {
 -    let value = Atomic<Int>(0)
 +    let value = ManagedAtomic<Int>(0)
+@@ -128 +128 @@ public final class StressScreen: UIViewController {
+-                    mutations.value.add(2, ordering: .relaxed)
++                    mutations.value.wrappingIncrement(by: 2, ordering: .relaxed)
+@@ -148 +148 @@ public final class StressScreen: UIViewController {
+-            mutations.value.add(1, ordering: .relaxed)
++            mutations.value.wrappingIncrement(ordering: .relaxed)
 diff --git a/project.yml b/project.yml
 index 719341e..815942a 100644
 --- a/project.yml
