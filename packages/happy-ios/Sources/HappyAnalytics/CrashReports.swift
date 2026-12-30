@@ -28,8 +28,11 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendab
         for payload in payloads {
             for crash in payload.crashDiagnostics ?? [] {
                 let reason = AnalyticsEvent.CrashReason(exceptionType: crash.exceptionType?.intValue, signal: crash.signal?.intValue)
+                let exceptionClass: String?
+                if #available(iOS 17.0, *) { exceptionClass = crash.exceptionReason?.className }
+                else { exceptionClass = nil }
                 let signature = CrashSignature(exceptionType: crash.exceptionType?.intValue, exceptionCode: crash.exceptionCode?.intValue,
-                                               signal: crash.signal?.intValue, exceptionClass: crash.exceptionReason?.className,
+                                               signal: crash.signal?.intValue, exceptionClass: exceptionClass,
                                                callStacks: crash.callStackTree.jsonRepresentation(), mainBinary: mainBinary)
                 events.append(.appCrashed(process: .app, reason: reason, crashedVersion: version(crash), signature: signature))
             }
