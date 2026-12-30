@@ -179,14 +179,16 @@ jobs:
             *) echo "Unexpected bundle identifier: $bundle_id" >&2; exit 1 ;;
           esac
           entitlements="$RUNNER_TEMP/happy-trollstore-entitlements.plist"
-          python3 - "$source_entitlements" "$entitlements" "$keychain_group" <<'PY'
+          python3 - "$source_entitlements" "$entitlements" "$keychain_group" "$bundle_id" <<'PY'
           import plistlib, sys
-          source, destination, keychain_group = sys.argv[1:]
+          source, destination, keychain_group, bundle_id = sys.argv[1:]
           with open(source, 'rb') as file:
               entitlements = plistlib.load(file)
           entitlements['application-identifier'] = keychain_group
           entitlements['com.apple.developer.team-identifier'] = '466DQWDR8C'
           entitlements['keychain-access-groups'] = [keychain_group, 'com.apple.token']
+          if bundle_id == 'com.ex3ndr.happy':
+              entitlements['aps-environment'] = 'production'
           with open(destination, 'wb') as file:
               plistlib.dump(entitlements, file, fmt=plistlib.FMT_XML, sort_keys=True)
           PY
@@ -199,6 +201,9 @@ jobs:
           plutil -lint "$RUNNER_TEMP/happy-signed-entitlements.plist"
           /usr/libexec/PlistBuddy -c 'Print :application-identifier' "$RUNNER_TEMP/happy-signed-entitlements.plist" | rg -Fxq "$keychain_group"
           /usr/libexec/PlistBuddy -c 'Print :keychain-access-groups:0' "$RUNNER_TEMP/happy-signed-entitlements.plist" | rg -Fxq "$keychain_group"
+          if [ "$BUILD_VARIANT" = production ]; then
+            /usr/libexec/PlistBuddy -c 'Print :aps-environment' "$RUNNER_TEMP/happy-signed-entitlements.plist" | rg -Fxq production
+          fi
           echo "Ad-hoc signature preserves $keychain_group for TrollStore in-place upgrades." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package the TrollStore IPA
