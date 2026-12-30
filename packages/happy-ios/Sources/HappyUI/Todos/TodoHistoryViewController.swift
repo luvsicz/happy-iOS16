@@ -21,7 +21,7 @@ final class TodoHistoryViewController: UITableViewController {
         self.todo = todo
         super.init(style: .insetGrouped)
         navigationItem.title = Strings.Todos.historyTitle
-        navigationItem.subtitle = todo.heading ?? todo.text
+        if #available(iOS 26.0, *) { navigationItem.subtitle = todo.heading ?? todo.text }
         navigationItem.largeTitleDisplayMode = .never
     }
 

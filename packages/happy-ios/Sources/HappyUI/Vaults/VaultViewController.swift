@@ -142,7 +142,7 @@ final class VaultViewController: UIViewController {
     /// The folder's name over the path it is at.
     private func showTitle() {
         title = folder?.name ?? vaultName
-        navigationItem.subtitle = folder == nil ? nil : ([vaultName] + ancestors.map(\.name)).joined(separator: " › ")
+        if #available(iOS 26.0, *) { navigationItem.subtitle = folder == nil ? nil : ([vaultName] + ancestors.map(\.name)).joined(separator: " › ") }
     }
 
     /// Reads where the folder is, for the path under its name.

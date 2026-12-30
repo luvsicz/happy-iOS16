@@ -118,7 +118,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
     private let reviewBar = UIView()
     let retakeButton = UIButton(type: .system)
     let useButton = UIButton(type: .system)
-    private var events: AVCaptureEventInteraction?
+    private var events: UIInteraction?
     /// The shots taken, their counter and strip (`TGMediaPickerPhotoCounterButton`,
     /// `TGMediaPickerPhotoStripView`).
     let shotsButton = CameraShotsButton()
@@ -267,22 +267,29 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
 
         // The volume buttons and Camera Control take the photo, as in the
         // Camera app: a press begins the shutter's press, its release shoots.
-        let events = AVCaptureEventInteraction { [weak self] event in
-            guard let self else { return }
-            switch event.phase {
-            case .began: shutter.isHighlighted = true
-            case .ended: shutter.isHighlighted = false; shutterPressed()
-            case .cancelled: shutter.isHighlighted = false
-            @unknown default: break
+        if #available(iOS 17.2, *) {
+            let events = AVCaptureEventInteraction { [weak self] event in
+                guard let self else { return }
+                switch event.phase {
+                case .began: shutter.isHighlighted = true
+                case .ended: shutter.isHighlighted = false; shutterPressed()
+                case .cancelled: shutter.isHighlighted = false
+                @unknown default: break
+                }
             }
+            view.addInteraction(events)
+            self.events = events
         }
-        view.addInteraction(events)
-        self.events = events
 
         showSettings()
         observation = camera.observe { [weak self] state in self?.apply(state) }
         // The tile's own run when it came from there: nothing reconfigures.
         camera.run(CameraConfiguration(mode: .photo, position: settings.front ? .front : .back), asking: true)
+    }
+
+    private func setCaptureEventsEnabled(_ enabled: Bool) {
+        guard #available(iOS 17.2, *), let events = events as? AVCaptureEventInteraction else { return }
+        events.isEnabled = enabled
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -422,7 +429,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
         phase = .leaving
         view.endEditing(true)
         presentedViewController?.view.endEditing(true)
-        events?.isEnabled = false
+        setCaptureEventsEnabled(false)
         let target = tile?().flatMap { $0.width > 0 ? $0 : nil }
         guard let layout, let target, review.isHidden else {
             camera.stop()
@@ -450,7 +457,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
     private func use() {
         guard case .review(let photo) = phase else { return }
         phase = .leaving
-        events?.isEnabled = false
+        setCaptureEventsEnabled(false)
         onWillUse?()
         UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut]) {
             self.view.alpha = 0
@@ -513,7 +520,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
         shutter.alpha = live ? 1 : 0.5
         flipButton.isEnabled = live && state.canFlip
         flipButton.isHidden = !state.canFlip
-        events?.isEnabled = phase == .live || isCounting
+        setCaptureEventsEnabled(phase == .live || isCounting)
     }
 
     private var isCounting: Bool {
@@ -874,7 +881,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
     /// camera stops while it shows.
     private func showReview(_ photo: CameraPhoto) {
         phase = .review(photo)
-        events?.isEnabled = false
+        setCaptureEventsEnabled(false)
         camera.stop()
         let longEdge = Int(max(view.bounds.width, view.bounds.height) * traitCollection.displayScale)
         Task { [weak self] in
@@ -911,7 +918,7 @@ final class CameraViewController: UIViewController, UIGestureRecognizerDelegate 
             if self.reviewImage == nil { self.review.isHidden = true }
         }
         phase = .live
-        events?.isEnabled = true
+        setCaptureEventsEnabled(true)
         camera.run(CameraConfiguration(mode: .photo, position: settings.front ? .front : .back), asking: true)
     }
 }

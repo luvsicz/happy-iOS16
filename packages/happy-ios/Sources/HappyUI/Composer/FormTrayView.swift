@@ -227,7 +227,8 @@ final class FormTrayView: UIView {
         }
         let done: (Bool) -> Void = { _ in ghost.removeFromSuperview() }
         if calm { UIView.animate(withDuration: FormMotion.calm, delay: 0, options: [.allowUserInteraction], animations: changes, completion: done) }
-        else { UIView.animate(springDuration: FormMotion.spring, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction], animations: changes, completion: done) }
+        else if #available(iOS 17.0, *) { UIView.animate(springDuration: FormMotion.spring, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction], animations: changes, completion: done) }
+        else { UIView.animate(withDuration: FormMotion.spring, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 0, options: [.allowUserInteraction], animations: changes, completion: done) }
     }
 
     // MARK: Answering

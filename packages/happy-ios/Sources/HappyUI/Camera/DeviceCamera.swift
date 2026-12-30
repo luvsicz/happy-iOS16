@@ -27,7 +27,7 @@ final class DeviceCamera: CameraEngine {
     private var nextObserver = 0
     /// Each `run` and `stop`, so an access prompt answered late runs nothing.
     private var generation = 0
-    private var rotation: AVCaptureDevice.RotationCoordinator?
+    private var rotation: AnyObject?
     private var rotationObservation: NSKeyValueObservation?
     private var captureRotationObservation: NSKeyValueObservation?
     private var rotationDevice: String?
@@ -37,8 +37,8 @@ final class DeviceCamera: CameraEngine {
     private var runStartedAt: CFTimeInterval?
     /// Tells the shutter at once whether a photo can be taken, though the
     /// photo is asked for on the session's queue (AVCam's way).
-    private let readiness: AVCapturePhotoOutputReadinessCoordinator
-    private let readinessRelay = ReadinessRelay()
+    private var readiness: AnyObject?
+    private var readinessRelay: AnyObject?
     /// The photos being taken, by their settings' ids, until each is done.
     private var captures: [Int64: PhotoCapture] = [:]
     nonisolated static let log = Logger(subsystem: "engineering.happy", category: "camera")
@@ -47,9 +47,14 @@ final class DeviceCamera: CameraEngine {
         layer = AVCaptureVideoPreviewLayer(session: core.session)
         layer.videoGravity = .resizeAspectFill
         preview = CameraPreviewView(surface: layer)
-        readiness = AVCapturePhotoOutputReadinessCoordinator(photoOutput: core.photo)
-        readiness.delegate = readinessRelay
-        readinessRelay.onChange = { [weak self] ready in self?.state.shutterReady = ready }
+        if #available(iOS 17.0, *) {
+            let relay = ReadinessRelay()
+            let coordinator = AVCapturePhotoOutputReadinessCoordinator(photoOutput: core.photo)
+            coordinator.delegate = relay
+            relay.onChange = { [weak self] ready in self?.state.shutterReady = ready }
+            readiness = coordinator
+            readinessRelay = relay
+        }
         core.onEvent = { [weak self] event in
             Task { @MainActor in self?.apply(event) }
         }
@@ -167,8 +172,14 @@ final class DeviceCamera: CameraEngine {
         let capture = PhotoCapture(ratio: shot.ratio, events: events)
         capture.done = { [weak self] in self?.captures[id] = nil }
         captures[id] = capture
-        readiness.startTrackingCaptureRequest(using: settings)
-        let angle = rotation?.videoRotationAngleForHorizonLevelCapture
+        let angle: CGFloat?
+        if #available(iOS 17.0, *), let coordinator = rotation as? AVCaptureDevice.RotationCoordinator {
+            angle = coordinator.videoRotationAngleForHorizonLevelCapture
+        }
+        else { angle = nil }
+        if #available(iOS 17.0, *), let coordinator = readiness as? AVCapturePhotoOutputReadinessCoordinator {
+            coordinator.startTrackingCaptureRequest(using: settings)
+        }
         core.capture(CaptureCore.PhotoRequest(settings: settings, angle: angle, delegate: capture, readiness: readiness))
     }
 
@@ -186,7 +197,11 @@ final class DeviceCamera: CameraEngine {
             state.hasFlash = snapshot.hasFlash
             state.canFlip = snapshot.canFlip
             state.activePosition = snapshot.position
-            state.shutterReady = readiness.captureReadiness == .ready
+            if #available(iOS 17.0, *), let coordinator = readiness as? AVCapturePhotoOutputReadinessCoordinator {
+                state.shutterReady = coordinator.captureReadiness == .ready
+            } else {
+                state.shutterReady = true
+            }
             follow(snapshot.device)
         case .stopped:
             state.running = false
@@ -226,6 +241,11 @@ final class DeviceCamera: CameraEngine {
     /// coordinator works it out from both. A new one for each device: a
     /// flip changes it.
     private func follow(_ handle: CaptureCore.DeviceHandle) {
+        guard #available(iOS 17.0, *) else {
+            state.captureRotation = 90
+            state.previewRotation = 90
+            return
+        }
         guard rotationDevice != handle.device.uniqueID else { return }
         rotationDevice = handle.device.uniqueID
         let coordinator = AVCaptureDevice.RotationCoordinator(device: handle.device, previewLayer: layer)
@@ -243,15 +263,20 @@ final class DeviceCamera: CameraEngine {
     }
 
     private func rotate(to angle: CGFloat) {
-        guard let connection = layer.connection, connection.isVideoRotationAngleSupported(angle) else { return }
-        if connection.videoRotationAngle != angle {
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            connection.videoRotationAngle = angle
-            CATransaction.commit()
+        if #available(iOS 17.0, *) {
+            guard let connection = layer.connection, connection.isVideoRotationAngleSupported(angle) else { return }
+            if connection.videoRotationAngle != angle {
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                connection.videoRotationAngle = angle
+                CATransaction.commit()
+            }
+        } else {
+            layer.connection?.videoOrientation = angle >= 45 && angle < 135 ? .landscapeRight : .portrait
         }
         state.previewRotation = angle
     }
+
 }
 
 extension CameraThermal {
@@ -267,9 +292,11 @@ extension CameraThermal {
 
 /// The readiness coordinator's delegate, called on the main queue and
 /// only touched there.
+@available(iOS 17.0, *)
 private final class ReadinessRelay: NSObject, AVCapturePhotoOutputReadinessCoordinatorDelegate, @unchecked Sendable {
     var onChange: (@MainActor (Bool) -> Void)?
 
+    @available(iOS 17.0, *)
     func readinessCoordinator(_ coordinator: AVCapturePhotoOutputReadinessCoordinator, captureReadinessDidChange captureReadiness: AVCapturePhotoOutput.CaptureReadiness) {
         let ready = captureReadiness == .ready
         MainActor.assumeIsolated { onChange?(ready) }
@@ -354,7 +381,7 @@ final class CaptureCore: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unch
         /// The coordinator's angle for capture: the device's, upright.
         let angle: CGFloat?
         let delegate: PhotoCapture
-        let readiness: AVCapturePhotoOutputReadinessCoordinator
+        let readiness: AnyObject?
     }
 
     enum Event: Sendable {
@@ -496,11 +523,17 @@ final class CaptureCore: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unch
 
     func capture(_ request: PhotoRequest) {
         queue.async {
-            if let angle = request.angle, let connection = self.photo.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
-                connection.videoRotationAngle = angle
+            if let angle = request.angle, let connection = self.photo.connection(with: .video) {
+                if #available(iOS 17.0, *) {
+                    if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+                } else {
+                    connection.videoOrientation = angle >= 45 && angle < 135 ? .landscapeRight : .portrait
+                }
             }
             self.photo.capturePhoto(with: request.settings, delegate: request.delegate)
-            request.readiness.stopTrackingCaptureRequest(using: request.settings.uniqueID)
+            if #available(iOS 17.0, *), let readiness = request.readiness as? AVCapturePhotoOutputReadinessCoordinator {
+                readiness.stopTrackingCaptureRequest(using: request.settings.uniqueID)
+            }
         }
     }
 
@@ -634,11 +667,13 @@ final class CaptureCore: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unch
     private func preparePhoto(mirrored: Bool) {
         guard let device else { return }
         photo.maxPhotoQualityPrioritization = .quality
-        if photo.isZeroShutterLagSupported { photo.isZeroShutterLagEnabled = true }
-        if photo.isResponsiveCaptureSupported { photo.isResponsiveCaptureEnabled = true }
-        if photo.isFastCapturePrioritizationSupported { photo.isFastCapturePrioritizationEnabled = true }
+        if #available(iOS 17.0, *) {
+            if photo.isZeroShutterLagSupported { photo.isZeroShutterLagEnabled = true }
+            if photo.isResponsiveCaptureSupported { photo.isResponsiveCaptureEnabled = true }
+            if photo.isFastCapturePrioritizationSupported { photo.isFastCapturePrioritizationEnabled = true }
+        }
         if photo.isLivePhotoCaptureEnabled { photo.isLivePhotoCaptureEnabled = false }
-        if photo.isAutoDeferredPhotoDeliveryEnabled { photo.isAutoDeferredPhotoDeliveryEnabled = false }
+        if #available(iOS 17.0, *), photo.isAutoDeferredPhotoDeliveryEnabled { photo.isAutoDeferredPhotoDeliveryEnabled = false }
         if photo.isContentAwareDistortionCorrectionSupported { photo.isContentAwareDistortionCorrectionEnabled = true }
         let sizes = device.activeFormat.supportedMaxPhotoDimensions.map { CameraPhotoSize.Dimensions(width: Int($0.width), height: Int($0.height)) }
         if let size = CameraPhotoSize.choose(sizes, longEdge: ComposerAttachmentRules.maxDimension) {

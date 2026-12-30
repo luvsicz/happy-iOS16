@@ -188,7 +188,7 @@ public final class RestoreSecretKeyViewController: UIViewController, UITextViewD
             self.view.setNeedsLayout()
         }
 
-        view.keyboardLayoutGuide.usesBottomSafeArea = false
+        if #available(iOS 17.0, *) { view.keyboardLayoutGuide.usesBottomSafeArea = false }
         keyboardTracker.isHidden = true
         keyboardTracker.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(keyboardTracker)

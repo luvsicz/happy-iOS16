@@ -46,6 +46,10 @@ final class QuestViewController: UIViewController {
         server?.appeared()
     }
 
+    func serverUnavailable(_ content: CompatibleUnavailableContent) {
+        setCompatibleUnavailableContent(content)
+    }
+
     private func apply() {
         guard let server else { return }
         scroll.isHidden = server.closed

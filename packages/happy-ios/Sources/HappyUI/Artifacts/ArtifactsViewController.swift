@@ -185,7 +185,7 @@ final class ArtifactsViewController: UIViewController, UISearchResultsUpdating {
         searchController.searchBar.searchTextField.accessibilityIdentifier = "artifacts-search-field"
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
-        navigationItem.preferredSearchBarPlacement = .integratedButton
+        if #available(iOS 26.0, *) { navigationItem.preferredSearchBarPlacement = .integratedButton }
         if #available(iOS 26.0, *) { navigationItem.searchBarPlacementAllowsToolbarIntegration = false }
         definesPresentationContext = true
     }

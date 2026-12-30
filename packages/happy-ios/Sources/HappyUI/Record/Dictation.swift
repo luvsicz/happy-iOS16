@@ -46,7 +46,7 @@ final class Dictation {
         if fileSource != nil {
             return speechAccess() ?? .needsAsking
         }
-        switch AVAudioApplication.shared.recordPermission {
+        switch microphonePermission {
         case .undetermined: return .needsAsking
         case .denied: return .microphoneDenied
         default: break
@@ -62,13 +62,25 @@ final class Dictation {
         }
     }
 
+    private static var microphonePermission: AVAudioSession.RecordPermission {
+        if #available(iOS 17.0, *) { return AVAudioApplication.shared.recordPermission }
+        return AVAudioSession.sharedInstance().recordPermission
+    }
+
+    private static func askMicrophone() async -> Bool {
+        if #available(iOS 17.0, *) { return await AVAudioApplication.requestRecordPermission() }
+        return await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+        }
+    }
+
     /// Asks for what hasn't been asked: the microphone, then speech.
     /// Allowed, the models for two languages start downloading at once,
     /// not when a microphone next appears, so the next recordings can
     /// already choose (`prefetch`).
     static func ask(multilingual: Bool) async -> Access {
-        if fileSource == nil, AVAudioApplication.shared.recordPermission == .undetermined {
-            _ = await AVAudioApplication.requestRecordPermission()
+        if fileSource == nil, microphonePermission == .undetermined {
+            _ = await askMicrophone()
         }
         if SFSpeechRecognizer.authorizationStatus() == .notDetermined {
             _ = await askSpeech()

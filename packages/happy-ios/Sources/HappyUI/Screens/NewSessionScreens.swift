@@ -186,7 +186,7 @@ final class NewSessionViewController: UIViewController {
         view.keyboardLayoutGuide.followsUndockedKeyboard = false
         // KeyboardAvoidingView pads by the keyboard's whole height, so the
         // guide starts at the screen's foot, not the safe area's.
-        view.keyboardLayoutGuide.usesBottomSafeArea = false
+        if #available(iOS 17.0, *) { view.keyboardLayoutGuide.usesBottomSafeArea = false }
         NSLayoutConstraint.activate([
             keyboardTracker.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             keyboardTracker.widthAnchor.constraint(equalToConstant: 1),

@@ -282,7 +282,11 @@ enum HomeSearchMotion {
         }
         let options: UIView.AnimationOptions = [.beginFromCurrentState, .allowUserInteraction]
         if travels {
-            UIView.animate(springDuration: duration, bounce: 0, options: options, animations: changes) { _ in completion() }
+            if #available(iOS 17.0, *) {
+                UIView.animate(springDuration: duration, bounce: 0, options: options, animations: changes) { _ in completion() }
+            } else {
+                UIView.animate(withDuration: duration, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 0, options: options, animations: changes) { _ in completion() }
+            }
         } else {
             UIView.animate(withDuration: fade, delay: 0, options: options.union(.curveEaseOut), animations: changes) { _ in completion() }
         }

@@ -78,9 +78,9 @@ public final class HappyCallMediaEngine: HappyCallMedia, @unchecked Sendable {
 
     static func open(_ session: HappyCallWire.Session, _ events: HappyCallMediaEvents) async throws -> any HappyCallMedia {
         #if DEBUG
-        let microphone = tone ? true : await AVAudioApplication.requestRecordPermission()
+        let microphone = tone ? true : await CallController.requestMicrophonePermission()
         #else
-        let microphone = await AVAudioApplication.requestRecordPermission()
+        let microphone = await CallController.requestMicrophonePermission()
         #endif
         let engine = try HappyCallMediaEngine(session: session, events: events)
         engine.queue.async { engine.begin(microphone: microphone) }
@@ -143,7 +143,7 @@ public final class HappyCallMediaEngine: HappyCallMedia, @unchecked Sendable {
         queue.async { [self] in
             guard !closed else { return }
             Task {
-                let allowed = await AVAudioApplication.requestRecordPermission()
+                let allowed = await CallController.requestMicrophonePermission()
                 self.queue.async {
                     guard !self.closed else { return }
                     self.microphoneWanted = allowed

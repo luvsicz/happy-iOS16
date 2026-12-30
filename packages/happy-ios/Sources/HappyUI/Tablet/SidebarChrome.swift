@@ -73,6 +73,7 @@ final class SidebarBottomBar: UIView {
         if let edge { removeInteraction(edge) }
         edge = nil
         guard let scrollView else { return }
+        guard #available(iOS 26.0, *) else { return }
         let interaction = UIScrollEdgeElementContainerInteraction()
         interaction.scrollView = scrollView
         interaction.edge = .bottom

@@ -144,7 +144,7 @@ final class DocumentViewController: UIViewController {
         ]))
         more.accessibilityLabel = Strings.Documents.more
         more.accessibilityIdentifier = "document.more"
-        peersItem.hidesSharedBackground = true
+        if #available(iOS 26.0, *) { peersItem.hidesSharedBackground = true }
         peersItem.accessibilityIdentifier = "document.peers"
         showPeers()
         showSave()
@@ -253,7 +253,8 @@ final class DocumentViewController: UIViewController {
             self.textView.font = .preferredFont(forTextStyle: .body)
             self.textView.textColor = UIColor(Palette.documentText)
             self.status.isHidden = true
-            if let server = self.server { server.note = Strings.Documents.markdownOnly } else { self.navigationItem.subtitle = Strings.Documents.markdownOnly }
+            if let server = self.server { server.note = Strings.Documents.markdownOnly }
+            else if #available(iOS 26.0, *) { self.navigationItem.subtitle = Strings.Documents.markdownOnly }
         }
     }
 
@@ -319,7 +320,8 @@ final class DocumentViewController: UIViewController {
             case .waiting: Strings.Documents.waiting
             }
         }()
-        if let server { server.note = text } else { navigationItem.subtitle = text }
+        if let server { server.note = text }
+        else if #available(iOS 26.0, *) { navigationItem.subtitle = text }
     }
 
     private func selectionChanged() {

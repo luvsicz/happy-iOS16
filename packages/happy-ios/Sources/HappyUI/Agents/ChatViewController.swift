@@ -2380,7 +2380,8 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
             self.formTray.transform = .identity
         }
         if calm { UIView.animate(withDuration: FormMotion.calm, delay: 0, options: [.beginFromCurrentState], animations: changes, completion: done) }
-        else { UIView.animate(springDuration: FormMotion.spring, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done) }
+        else if #available(iOS 17.0, *) { UIView.animate(springDuration: FormMotion.spring, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done) }
+        else { UIView.animate(withDuration: FormMotion.spring, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done) }
     }
 
     /// `frame`, through the view's bounds and centre, which hold while it
@@ -4189,7 +4190,11 @@ extension ChatViewController: AgentInputCardDelegate {
         } else {
             insetMotion = ChatUltraKeyboard.Change(transition: .easeInOut(morphDuration), compensates: !(ultra.list.isTracking || ultra.list.isDragging || ultra.list.isDecelerating))
         }
-        UIView.animate(springDuration: morphDuration, bounce: morphBounce, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: layout)
+        if #available(iOS 17.0, *) {
+            UIView.animate(springDuration: morphDuration, bounce: morphBounce, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: layout)
+        } else {
+            UIView.animate(withDuration: morphDuration, delay: 0, usingSpringWithDamping: 0.84, initialSpringVelocity: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: layout)
+        }
     }
 
     func agentInputCardDidInvalidateHeight(_ card: AgentInputCardView) {

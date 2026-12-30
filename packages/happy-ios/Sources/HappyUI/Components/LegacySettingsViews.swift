@@ -564,7 +564,7 @@ public final class ChangelogTitleView: UIView {
         let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return }
         textScale = scale
-        label.updateTraitsIfNeeded()
+        if #available(iOS 17.0, *) { label.updateTraitsIfNeeded() }
         invalidateIntrinsicContentSize()
         if frame.size != .zero { frame.size = intrinsicContentSize }
         superview?.setNeedsLayout()

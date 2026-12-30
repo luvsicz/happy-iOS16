@@ -235,8 +235,10 @@ final class AvatarShaderRenderer {
 
     private nonisolated static func makePipeline(_ device: MTLDevice) -> MTLRenderPipelineState? {
         let options = MTLCompileOptions()
-        options.mathMode = .safe
-        options.mathFloatingPointFunctions = .precise
+        if #available(iOS 18.0, *) {
+            options.mathMode = .safe
+            options.mathFloatingPointFunctions = .precise
+        }
         guard let library = try? device.makeLibrary(source: avatarShaderMetal, options: options) else { return nil }
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "avatar_vertex")

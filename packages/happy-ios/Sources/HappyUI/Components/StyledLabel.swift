@@ -164,7 +164,7 @@ public final class StyledLabel: UILabel {
     /// label just put in its screen still has the ones it had before.
     private func renderFirst(invalidating: Bool) {
         guard !rendered else { return }
-        updateTraitsIfNeeded()
+        if #available(iOS 17.0, *) { updateTraitsIfNeeded() }
         rendered = true
         textScale = happyTextEnvironment?.scale
         render(invalidating: invalidating)

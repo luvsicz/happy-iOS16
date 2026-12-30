@@ -609,8 +609,10 @@ final class BrowserViewController: UIViewController, WKNavigationDelegate, WKUID
         let host = url.flatMap { Self.isSynthetic($0) ? nil : BrowserPolicy.Loopback.shown($0).host }
         let pageTitle = problem == nil ? web?.title.flatMap { $0.isEmpty ? nil : $0 } : nil
         navigationItem.title = pageTitle ?? host ?? title
-        navigationItem.subtitle = pageTitle != nil && host != pageTitle ? host : nil
-        if let computer { navigationItem.subtitle = [computer.name ?? session?.home.computers?[computer.id], url.flatMap(Self.address)].compactMap { $0 }.joined(separator: " · ") }
+        if #available(iOS 26.0, *) {
+            navigationItem.subtitle = pageTitle != nil && host != pageTitle ? host : nil
+            if let computer { navigationItem.subtitle = [computer.name ?? session?.home.computers?[computer.id], url.flatMap(Self.address)].compactMap { $0 }.joined(separator: " · ") }
+        }
     }
 
     func goBack() {
@@ -713,7 +715,7 @@ final class BrowserViewController: UIViewController, WKNavigationDelegate, WKUID
         let layout = BrowserLayout(size: view.bounds.size, top: view.safeAreaInsets.top, sides: LayoutInsets(view.safeAreaInsets))
         web?.frame = isUnderBar ? layout.underBar : layout.web
         // An app has no header: its page runs under nothing.
-        if !isApp && page?.isSpace != true { web?.obscuredContentInsets = UIEdgeInsets(layout.obscured) }
+        if #available(iOS 26.0, *), !isApp && page?.isSpace != true { web?.obscuredContentInsets = UIEdgeInsets(layout.obscured) }
         progressView.frame = layout.progress
         if isApp, let scrollView = web?.scrollView, !scrollView.isScrollEnabled {
             // WebKit gives the pinch back with each new page.

@@ -397,7 +397,7 @@ final class SheetLabel: UILabel {
     /// changed (Mac run: Large and no `FollowsTextSize` past an override
     /// to AX-XXXL).
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        updateTraitsIfNeeded()
+        if #available(iOS 17.0, *) { updateTraitsIfNeeded() }
         syncTextSize()
         return super.sizeThatFits(size)
     }

@@ -129,7 +129,8 @@ final class AutomatonScreen {
     func show(_ mode: Mode, animated: Bool) {
         guard mode != self.mode else { return }
         self.mode = mode
-        toggleItem.setSymbolImage(Self.icon(for: mode), contentTransition: .replace.downUp)
+        if #available(iOS 17.0, *) { toggleItem.setSymbolImage(Self.icon(for: mode), contentTransition: .replace.downUp) }
+        else { toggleItem.image = Self.icon(for: mode) }
         toggleItem.accessibilityLabel = mode == .chat ? Strings.Automata.showCanvas : Strings.Automata.showChat
         showBadge()
         onMode?(mode, animated)

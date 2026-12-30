@@ -140,8 +140,10 @@ public final class NavigationTitleView: UIView {
         let scale = happyTextEnvironment?.scale
         guard scale != textScale else { return }
         textScale = scale
-        titleLabel.updateTraitsIfNeeded()
-        subtitleLabel.updateTraitsIfNeeded()
+        if #available(iOS 17.0, *) {
+            titleLabel.updateTraitsIfNeeded()
+            subtitleLabel.updateTraitsIfNeeded()
+        }
         invalidateIntrinsicContentSize()
         frame.size = layout(maxWidth: Self.defaultMaxWidth).size
         superview?.setNeedsLayout()

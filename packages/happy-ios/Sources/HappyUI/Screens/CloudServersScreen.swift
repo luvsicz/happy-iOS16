@@ -2163,11 +2163,14 @@ enum CloudBrowser {
     static func authenticate(_ url: URL, anchor: ASWebAuthenticationPresentationContextProviding, ephemeral: Bool = false,
                              keep: (ASWebAuthenticationSession) -> Void) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
-            let session = ASWebAuthenticationSession(url: url, callback: .customScheme(OAuthRedirect.scheme)) { callback, error in
+            let session: ASWebAuthenticationSession
+            let completion: (URL?, Error?) -> Void = { callback, error in
                 if let callback { continuation.resume(returning: callback) }
                 else if let error = error as? ASWebAuthenticationSessionError, error.code == .canceledLogin { continuation.resume(throwing: OAuthError.cancelled) }
                 else { continuation.resume(throwing: error ?? OAuthError.invalidResponse) }
             }
+            if #available(iOS 17.4, *) { session = ASWebAuthenticationSession(url: url, callback: .customScheme(OAuthRedirect.scheme), completionHandler: completion) }
+            else { session = ASWebAuthenticationSession(url: url, callbackURLScheme: OAuthRedirect.scheme, completionHandler: completion) }
             session.prefersEphemeralWebBrowserSession = ephemeral
             session.presentationContextProvider = anchor
             keep(session)

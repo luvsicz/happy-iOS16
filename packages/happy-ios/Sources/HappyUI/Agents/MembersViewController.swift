@@ -57,7 +57,7 @@ final class MembersViewController: DirectoryPageViewController {
         invitesItem = item
         item.accessibilityIdentifier = "members-invites"
         let pending = directory.invites?.filter { $0.stage == .pending }.count ?? 0
-        item.badge = pending > 0 ? .count(pending) : nil
+        if #available(iOS 26.0, *) { item.badge = pending > 0 ? .count(pending) : nil }
         item.accessibilityValue = pending > 0 ? Strings.Invites.pendingCount(pending) : nil
         navigationItem.rightBarButtonItems = [item, shareItem].compactMap { $0 }
     }

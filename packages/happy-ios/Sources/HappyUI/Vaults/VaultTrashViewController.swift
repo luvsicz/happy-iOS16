@@ -59,7 +59,7 @@ final class VaultTrashViewController: UIViewController {
         library = session.engine.vaults
         super.init(nibName: nil, bundle: nil)
         title = Strings.Vaults.trashTitle
-        navigationItem.subtitle = vaultName
+        if #available(iOS 26.0, *) { navigationItem.subtitle = vaultName }
         navigationItem.largeTitleDisplayMode = .never
     }
 

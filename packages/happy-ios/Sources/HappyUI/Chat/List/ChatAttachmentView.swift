@@ -214,7 +214,7 @@ final class ChatAttachmentImages: NSObject {
     /// told apart only by failing to be a picture.
     private nonisolated static func drawable(_ file: URL) async -> UIImage? {
         if let image = UIImage(contentsOfFile: file.path) { return image }
-        let asset = AVURLAsset(url: file, options: [AVURLAssetOverrideMIMETypeKey: "video/quicktime"])
+        let asset = AVURLAsset(url: file, options: ["AVURLAssetOverrideMIMETypeKey": "video/quicktime"])
         let frames = AVAssetImageGenerator(asset: asset)
         frames.appliesPreferredTrackTransform = true
         frames.maximumSize = CGSize(width: 3 * FileViewLayout.Metrics.maxImageWidth, height: 3 * FileViewLayout.Metrics.maxImageHeight)

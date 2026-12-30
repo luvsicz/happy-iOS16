@@ -339,14 +339,17 @@ final class HoldOverlay: UIView, UIGestureRecognizerDelegate {
         Self.fade(card.layer, from: 1, to: 0, duration: 0.2, keep: true)
         Self.fade(menuView.layer, from: menuView.layer.presentation()?.opacity ?? 1, to: 0, duration: 0.15, keep: true)
         let opening = opening
-        UIView.animate(springDuration: 0.45, bounce: 0) {
+        let changes = {
             opening.frame = target
             opening.layer.cornerRadius = 0
             picture.transform = .identity
             picture.center = CGPoint(x: target.width / 2, y: target.height / 2)
-        } completion: { [weak self] _ in
+        }
+        let completion: (Bool) -> Void = { [weak self] _ in
             self?.finish()
         }
+        if #available(iOS 17.0, *) { UIView.animate(springDuration: 0.45, bounce: 0, animations: changes, completion: completion) }
+        else { UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.78, initialSpringVelocity: 0, options: [], animations: changes, completion: completion) }
     }
 
     /// Without a conversation to grow into: the overlay fades over what opened.

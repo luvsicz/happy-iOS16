@@ -138,7 +138,7 @@ final class CallController {
         self.shell = shell
         connectionID = binding
         let call = CallSession(grants: Self.grants, allowance: allowance, permission: {
-            await AVAudioApplication.requestRecordPermission()
+            await Self.requestMicrophonePermission()
         }, history: history) { grant, request, events in
             try await ElevenLabsCallConnection.connect(grant: grant, request: request, events: events)
         }
@@ -232,6 +232,13 @@ final class CallController {
             guard session === call else { return }
             deliver(update)
             await Self.hold(await context.followed, in: targets)
+        }
+    }
+
+    static func requestMicrophonePermission() async -> Bool {
+        if #available(iOS 17.0, *) { return await AVAudioApplication.requestRecordPermission() }
+        return await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
         }
     }
 

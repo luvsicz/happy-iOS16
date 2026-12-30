@@ -499,7 +499,7 @@ public final class LegacyHomeViewController: UIViewController, ComposeHosting {
 
     private lazy var composeItems: [UIBarButtonItem] = {
         let item = HeaderBar.composeItem { [weak self] in self?.compose() }
-        item.sharesBackground = false
+        if #available(iOS 26.0, *) { item.sharesBackground = false }
         return [.flexibleSpace(), item]
     }()
 

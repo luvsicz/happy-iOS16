@@ -52,7 +52,7 @@ final class VaultFolderPickerViewController: UIViewController {
         library = session.engine.vaults
         super.init(nibName: nil, bundle: nil)
         title = folder?.name ?? vaultName
-        navigationItem.subtitle = moving.map { Strings.Vaults.moveTitle($0.shownName) }
+        if #available(iOS 26.0, *) { navigationItem.subtitle = moving.map { Strings.Vaults.moveTitle($0.shownName) } }
         navigationItem.largeTitleDisplayMode = .never
     }
 
@@ -78,7 +78,7 @@ final class VaultFolderPickerViewController: UIViewController {
             navigationItem.leftBarButtonItem = cancel
         }
         let here = UIBarButtonItem(title: action, primaryAction: UIAction { [weak self] _ in self?.choose() })
-        here.style = .prominent
+        if #available(iOS 26.0, *) { here.style = .prominent }
         here.accessibilityIdentifier = "vault-picker-choose"
         let newFolder = UIBarButtonItem(image: .icon(.ionicons("folder-outline"), size: 22), primaryAction: UIAction { [weak self] _ in
             guard let self else { return }

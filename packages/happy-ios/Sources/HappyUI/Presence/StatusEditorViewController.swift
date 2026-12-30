@@ -37,7 +37,7 @@ final class StatusEditorViewController: UIViewController, UITextFieldDelegate {
         view.backgroundColor = UIColor(Palette.settingsGround)
         view.accessibilityIdentifier = "status-editor"
         navigationItem.largeTitleDisplayMode = .never
-        saveItem.style = .prominent
+        if #available(iOS 26.0, *) { saveItem.style = .prominent }
         saveItem.accessibilityIdentifier = "status-save"
         navigationItem.rightBarButtonItem = saveItem
 

@@ -140,11 +140,14 @@ final class ServerSignInViewController: UIViewController, ASWebAuthenticationPre
     /// The system browser, until it comes back to the redirect URI.
     private func authenticate(_ url: URL, scheme: String) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
-            let session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { callback, error in
+            let session: ASWebAuthenticationSession
+            let completion: (URL?, Error?) -> Void = { callback, error in
                 if let callback { continuation.resume(returning: callback) }
                 else if let error = error as? ASWebAuthenticationSessionError, error.code == .canceledLogin { continuation.resume(throwing: OAuthError.cancelled) }
                 else { continuation.resume(throwing: error ?? OAuthError.invalidResponse) }
             }
+            if #available(iOS 17.4, *) { session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme), completionHandler: completion) }
+            else { session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme, completionHandler: completion) }
             // Keeps the organization's single sign-on session for the
             // next sign-in, as any app signing in through Safari does.
             session.prefersEphemeralWebBrowserSession = false

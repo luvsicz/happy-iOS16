@@ -130,7 +130,7 @@ final class MonitorViewController: UIViewController, UISearchResultsUpdating, UI
         searchController.searchBar.searchTextField.accessibilityIdentifier = "system-monitor-filter"
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
-        navigationItem.preferredSearchBarPlacement = .integratedButton
+        if #available(iOS 26.0, *) { navigationItem.preferredSearchBarPlacement = .integratedButton }
         if #available(iOS 26.0, *) { navigationItem.searchBarPlacementAllowsToolbarIntegration = false }
         sortItem.accessibilityIdentifier = "system-monitor-sort"
         // Who else looks on is a Surface's; the computer's own has none.

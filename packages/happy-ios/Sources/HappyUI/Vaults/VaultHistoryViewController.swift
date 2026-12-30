@@ -68,7 +68,7 @@ final class VaultHistoryViewController: UIViewController {
         library = session.engine.vaults
         super.init(nibName: nil, bundle: nil)
         title = Strings.Vaults.historyTitle
-        navigationItem.subtitle = entry.shownName
+        if #available(iOS 26.0, *) { navigationItem.subtitle = entry.shownName }
         navigationItem.largeTitleDisplayMode = .never
     }
 
@@ -118,7 +118,7 @@ final class VaultHistoryViewController: UIViewController {
         case .entry(let next):
             let renewed = next.latestVersion != entry.latestVersion
             entry = next
-            navigationItem.subtitle = next.shownName
+            if #available(iOS 26.0, *) { navigationItem.subtitle = next.shownName }
             pipeline?.update { $0.entry = next }
             // A new version, and what made it: read again.
             if renewed { read() }

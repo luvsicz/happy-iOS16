@@ -302,7 +302,7 @@ final class SettingsViewController: UIViewController, UIScrollViewDelegate, UISe
         searchController.searchBar.searchTextField.accessibilityIdentifier = "settings-search-field"
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
-        navigationItem.preferredSearchBarPlacement = .integratedButton
+        if #available(iOS 26.0, *) { navigationItem.preferredSearchBarPlacement = .integratedButton }
         // In the bar at the top, not iOS 26's toolbar at the bottom.
         if #available(iOS 26.0, *) { navigationItem.searchBarPlacementAllowsToolbarIntegration = false }
         definesPresentationContext = true

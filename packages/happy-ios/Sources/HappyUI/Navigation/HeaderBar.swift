@@ -123,7 +123,8 @@ final class CallBarButtonItem: UIBarButtonItem {
         self.live = live
         let image = live ? Self.hangUp : Self.phone
         if animated {
-            setSymbolImage(image, contentTransition: .replace)
+            if #available(iOS 17.0, *) { setSymbolImage(image, contentTransition: .replace) }
+            else { self.image = image }
         } else {
             self.image = image
         }

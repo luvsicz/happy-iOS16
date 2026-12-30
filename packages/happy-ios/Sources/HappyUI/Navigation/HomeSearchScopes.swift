@@ -21,7 +21,8 @@ final class HomeSearchScopes: UIView {
     private let items = Scope.allCases.map { Item($0) }
     /// The row has been laid out at this width, so where it is read from is the reader's.
     private var laidOut: (width: CGFloat, rightToLeft: Bool)?
-    private var edge: UIScrollEdgeElementContainerInteraction?
+    private var edge: UIInteraction?
+    private weak var followedList: UIScrollView?
 
     init() {
         super.init(frame: .zero)
@@ -115,10 +116,12 @@ final class HomeSearchScopes: UIView {
 
     /// The results scroll away under the row, shaded softly, as under a bar.
     func follow(_ list: UIScrollView?) {
-        guard edge?.scrollView !== list else { return }
+        guard followedList !== list else { return }
         if let edge { removeInteraction(edge) }
         edge = nil
+        followedList = list
         guard let list else { return }
+        guard #available(iOS 26.0, *) else { return }
         let interaction = UIScrollEdgeElementContainerInteraction()
         interaction.scrollView = list
         interaction.edge = .top

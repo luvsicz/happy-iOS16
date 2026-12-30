@@ -52,8 +52,10 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     /// toolbar.
     private lazy var composeItem: UIBarButtonItem = {
         let item = HeaderBar.composeItem { [weak self] in self?.compose() }
-        item.sharesBackground = false
-        item.style = .prominent
+        if #available(iOS 26.0, *) {
+            item.sharesBackground = false
+            item.style = .prominent
+        }
         item.tintColor = UIColor(Palette.composeFill)
         return item
     }()
@@ -107,7 +109,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     }()
     private lazy var recordItem: UIBarButtonItem = {
         let item = UIBarButtonItem(customView: record)
-        item.sharesBackground = false
+        if #available(iOS 26.0, *) { item.sharesBackground = false }
         return item
     }()
     /// The toolbar's bar while the microphone records: room for the clock,
@@ -115,7 +117,7 @@ final class AgentHomeViewController: UIViewController, ComposeHosting {
     private let recordBarSpace = RecordBarSpace()
     private lazy var recordBarItem: UIBarButtonItem = {
         let item = UIBarButtonItem(customView: recordBarSpace)
-        item.sharesBackground = false
+        if #available(iOS 26.0, *) { item.sharesBackground = false }
         return item
     }()
     /// Compose's room while the microphone records, so it doesn't move.

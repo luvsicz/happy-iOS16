@@ -31,6 +31,7 @@ final class OnboardingChatWords: UITextView, UITextViewDelegate {
         return CGSize(width: min(width, ceil(rect.width)), height: ceil(rect.height))
     }
 
+    @available(iOS 17.0, *)
     func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
         guard case .link(let url) = textItem.content, LegacyMarkdown.isHTTPLink(url.absoluteString) else { return nil }
         guard let onLink else { return defaultAction }
@@ -39,6 +40,12 @@ final class OnboardingChatWords: UITextView, UITextViewDelegate {
             onLink()
             UIApplication.shared.open(url)
         }
+    }
+
+    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
+        guard LegacyMarkdown.isHTTPLink(URL.absoluteString) else { return false }
+        onLink?()
+        return true
     }
 }
 #endif

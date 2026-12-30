@@ -97,7 +97,7 @@ final class VaultPreviewViewController: UIViewController, QLPreviewControllerDat
 
     private func showTitle() {
         title = entry.shownName
-        navigationItem.subtitle = pinnedVersion.map(Strings.Vaults.version)
+        if #available(iOS 26.0, *) { navigationItem.subtitle = pinnedVersion.map(Strings.Vaults.version) }
     }
 
     private func receive(_ event: VaultEntryEvent) {

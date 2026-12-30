@@ -198,7 +198,7 @@ final class DocumentVersionViewController: UIViewController {
         self.seq = seq
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = Strings.Documents.version(seq)
-        navigationItem.subtitle = title
+        if #available(iOS 26.0, *) { navigationItem.subtitle = title }
     }
 
     @available(*, unavailable)
