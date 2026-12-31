@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import HappyLayout
 import UIKit
+import HappyDrawing
 
 /// The one surface of everything the agent says, shows or offers in the
 /// onboarding chat, and of the field: its bubbles, the dots, the cards, the
