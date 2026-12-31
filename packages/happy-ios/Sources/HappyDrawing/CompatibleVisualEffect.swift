@@ -60,10 +60,19 @@ public enum CompatibleVisualEffect {
         setCornerRadii(on: view, topLeft: topRadius, topRight: topRadius, bottomLeft: bottomRadius, bottomRight: bottomRadius)
     }
 
-    private static func setCornerRadii(on view: UIView, topLeft: CGFloat, topRight: CGFloat, bottomLeft: CGFloat, bottomRight: CGFloat) {
-        if #available(iOS 26.0, *),
-           topLeft == topRight, topLeft == bottomLeft, topLeft == bottomRight {
-            view.cornerConfiguration = .corners(radius: .fixed(Double(topLeft)))
+    /// Applies independent corner radii on all supported iOS versions.
+    public static func setCornerRadii(on view: UIView, topLeft: CGFloat, topRight: CGFloat, bottomLeft: CGFloat, bottomRight: CGFloat) {
+        if #available(iOS 26.0, *) {
+            if topLeft == topRight, topLeft == bottomLeft, topLeft == bottomRight {
+                view.cornerConfiguration = .corners(radius: .fixed(Double(topLeft)))
+                return
+            }
+            view.cornerConfiguration = .corners(
+                topLeftRadius: .fixed(Double(topLeft)),
+                topRightRadius: .fixed(Double(topRight)),
+                bottomLeftRadius: .fixed(Double(bottomLeft)),
+                bottomRightRadius: .fixed(Double(bottomRight))
+            )
             return
         }
         view.layer.masksToBounds = true

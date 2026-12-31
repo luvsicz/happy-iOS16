@@ -123,8 +123,8 @@ final class OnboardingChatAttachmentsView: UIView {
         for visual in visuals {
             let leading = visual.control.frame.minX < 1
             let last = rows.isEmpty && visual.control.frame.maxY >= foot - 1
-            let corners = UICornerConfiguration.chatRun(above: leading, below: leading && (!last || joinsBelow))
-            if let tile = visual.tile as? ChatMediaView { tile.round(corners) } else { visual.control.cornerConfiguration = corners }
+            let corners = OnboardingChatCorners.chatRun(above: leading, below: leading && (!last || joinsBelow))
+            if let tile = visual.tile as? ChatMediaView { tile.round(corners) } else { corners.apply(to: visual.control) }
         }
         for (index, row) in rows.enumerated() { row.row.joinCorners(above: true, below: index < rows.count - 1 || joinsBelow) }
     }

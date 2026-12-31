@@ -3,6 +3,7 @@ import HappyCore
 import HappyLayout
 import HappyWire
 import UIKit
+import HappyDrawing
 
 /// The artifact a task holds under its task's bar (`ServerDocumentPage`),
 /// its conversation beside it: its newest version in the artifact viewer.
@@ -143,9 +144,11 @@ final class TaskArtifactViewController: UIViewController {
         server?.check()
         guard viewer == nil else { return }
         spinner.stopAnimating()
-        var line = UIContentUnavailableConfiguration.empty()
-        line.text = Strings.artifactUnavailable
-        contentUnavailableConfiguration = line
+        setCompatibleUnavailableContent(CompatibleUnavailableContent(text: Strings.artifactUnavailable))
+    }
+
+    func serverUnavailable(_ content: CompatibleUnavailableContent) {
+        setCompatibleUnavailableContent(content)
     }
 
     private func show(version: Int, type: String) {
@@ -157,7 +160,7 @@ final class TaskArtifactViewController: UIViewController {
         }
         // Versions only grow: an answer that overtook a newer one says nothing.
         guard version > (coming ?? viewer)?.artifact.version ?? .min else { return }
-        contentUnavailableConfiguration = nil
+        setCompatibleUnavailableContent(nil)
         if type == "gen_ui", chat == nil {
             let held = session.warm.hold(ref.id)
             chat = Watch { [session] in session.warm.release(held.chat, token: held.token, opened: false) }

@@ -7,24 +7,40 @@ import UIKit
 /// options, the grounds the looks and pictures lie on. Round by itself
 /// (`radius`), or as the view it fills is.
 final class OnboardingChatSurface: UIVisualEffectView {
+    private let radius: CGFloat?
+
     init(radius: CGFloat? = nil) {
+        self.radius = radius
         super.init(effect: UIBlurEffect(style: .systemThinMaterial))
         isUserInteractionEnabled = false
-        guard let radius else { return }
-        clipsToBounds = true
-        cornerConfiguration = .corners(radius: .fixed(Double(radius)))
+        if radius != nil { clipsToBounds = true }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let radius { CompatibleVisualEffect.setCornerRadius(radius, on: self) }
+    }
 }
 
-extension UICornerConfiguration {
-    static func chatRun(above: Bool, below: Bool, mine: Bool = false) -> UICornerConfiguration {
+@MainActor
+struct OnboardingChatCorners {
+    var topLeft: CGFloat
+    var topRight: CGFloat
+    var bottomLeft: CGFloat
+    var bottomRight: CGFloat
+
+    static func chatRun(above: Bool, below: Bool, mine: Bool = false) -> OnboardingChatCorners {
         typealias M = OnboardingChatLayout.Metrics
-        let round = UICornerRadius.fixed(Double(M.radius)), joined = UICornerRadius.fixed(Double(M.joinedRadius))
+        let round = M.radius, joined = M.joinedRadius
         let top = above ? joined : round, bottom = below ? joined : round
-        return mine ? .corners(topLeftRadius: round, topRightRadius: top, bottomLeftRadius: round, bottomRightRadius: bottom)
-            : .corners(topLeftRadius: top, topRightRadius: round, bottomLeftRadius: bottom, bottomRightRadius: round)
+        return mine ? OnboardingChatCorners(topLeft: round, topRight: top, bottomLeft: round, bottomRight: bottom)
+            : OnboardingChatCorners(topLeft: top, topRight: round, bottomLeft: bottom, bottomRight: round)
+    }
+
+    func apply(to view: UIView) {
+        CompatibleVisualEffect.setCornerRadii(on: view, topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight)
     }
 }
 
@@ -33,7 +49,7 @@ extension UIView {
     /// one on its sender's side where it meets the rest of its run. `mine`:
     /// the person's, whose side is the trailing one.
     func joinCorners(above: Bool, below: Bool, mine: Bool = false) {
-        cornerConfiguration = .chatRun(above: above, below: below, mine: mine)
+        OnboardingChatCorners.chatRun(above: above, below: below, mine: mine).apply(to: self)
     }
 
     /// What a bubble or card arrives from: a little smaller, out of its sender's bottom corner.

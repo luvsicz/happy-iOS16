@@ -95,7 +95,8 @@ final class HandbookViewController: UIViewController, UISearchResultsUpdating {
             }
             await resource.start()
         }
-        Task { [weak pipeline] in
+        let engine = session.engine
+        Task { [weak pipeline, engine] in
             let users = await engine.teammates()
             pipeline?.update { $0.users = users }
         }
