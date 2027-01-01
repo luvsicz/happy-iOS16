@@ -6719,6 +6719,11 @@ extension ItalianText {
     public func native_shares_shareNamed(name: String) -> String {
         "Condividi \(name)"
     }
+    public var native_shares_shareFolder: String { "Condividi cartella" }
+    public var native_shares_shareDocument: String { "Condividi documento" }
+    public var native_shares_peopleWithAccess: String { "Persone con accesso" }
+    public var native_shares_everyoneHasIt: String { "Qui hanno già tutti accesso." }
+    public var native_shares_documentNote: String { "Le persone che aggiungi possono leggere e modificare questo documento e tutta la sua conversazione, e chiedere al suo agente di fare cose per tuo conto." }
     public var native_shares_shareFile: String { "Condividi file" }
     public var native_happyCards_noAccess: String { "Nessun accesso" }
     public var native_happyCards_noAccessDetail: String { "Non hai accesso a questo contenuto." }

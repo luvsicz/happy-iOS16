@@ -151,6 +151,10 @@ final class HostedHeaderBarTests: XCTestCase {
             keep(window, "home-scrolled-\(name)")
             let before = state(sidebar)
 
+            // The header's row, by what stands in it: an open iPhone Duo's
+            // starts a little under its taller bar's top.
+            let switcher = try XCTUnwrap(home.navigationItem.accountSwitcher)
+            let header = switcher.convert(switcher.bounds, to: window)
             home.search.begin()
             try await Task.sleep(for: .milliseconds(600))
             XCTAssertTrue(home.search.isActive)
@@ -168,7 +172,7 @@ final class HostedHeaderBarTests: XCTestCase {
             let lift = sidebar.frame.minY
             XCTAssertLessThan(lift, 0, "the list goes up as it fades")
             XCTAssertEqual(sidebar.alpha, 0)
-            XCTAssertEqual(field.minY, bar.center.y - bar.bounds.height / 2, accuracy: 0.5, "the field isn't on the header's row")
+            XCTAssertEqual(field.midY, header.midY, accuracy: 0.5, "the field isn't on the header's row")
             XCTAssertEqual(state(sidebar, lift: lift), before, "opening search moved home")
             let results = try XCTUnwrap(Self.subview(HomeSearchResultsView.self, in: home.view))
             XCTAssertTrue(results.showsResults, "empty search also covers home")
@@ -310,7 +314,7 @@ final class HostedHeaderBarTests: XCTestCase {
         // The spring's own fastest, 2 / its response, over a late frame.
         for (one, two) in zip(seen, seen.dropFirst()) {
             let most = (rest - open) * CGFloat(max(two.time - one.time, 1 / 60.0)) * 14 + 1
-            XCTAssertLessThan(abs(two.field - one.field), most, "the pill jumped from \(one.field) to \(two.field)")
+            SpeedLimit.less(abs(two.field - one.field), than: most, "the pill jumped from \(one.field) to \(two.field)")
         }
         XCTAssertEqual(place(), rest, accuracy: 0.5)
         XCTAssertEqual(bar.alpha, 1)

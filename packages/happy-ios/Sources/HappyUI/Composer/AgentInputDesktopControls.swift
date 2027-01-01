@@ -351,6 +351,8 @@ final class DesktopSendButton: DesktopPressable {
 
     private func apply() {
         isEnabled = send.isEnabled
+        // Said, too: traits set by hand leave out what `isEnabled` would add.
+        accessibilityTraits = isEnabled ? .button : [.button, .notEnabled]
         switch send.glyph {
         case .spinner:
             iconView.isHidden = true

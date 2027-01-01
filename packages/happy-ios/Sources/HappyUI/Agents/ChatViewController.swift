@@ -126,8 +126,6 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         }
         return stickers
     }()
-    /// The links of the mentions the composer shows, by their "@Name".
-    private var mentionLinks: [String: String] = [:]
     /// New work's `/` before its agent is made: the connection's enabled,
     /// ready global skills, read as the screen opens and again on each
     /// `skills.updated`.
@@ -505,6 +503,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         card.configuration.showsExpand = true
         card.configuration.addAccessibilityLabel = Strings.addPicture
         card.delegate = self
+        card.mentionHome = session.mentionHome
         if !previewing {
             // Telegram's microphone in send's place while the composer is
             // empty: what is said goes as the next message, or, stopped
@@ -1547,12 +1546,25 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
     /// Compose is home's alone (Steve), never a conversation's.
     private func showHeader(animated: Bool) {
         var items: [HeaderBar.Trailing: UIBarButtonItem] = [:]
-        if !previewing, let share = automatonShare?.barItem(from: self) ?? (media.agentId.isEmpty || about != nil ? nil : conversationShare) { items[.share] = share }
+        if !previewing, let share = automatonShare?.barItem(from: self) ?? (media.agentId.isEmpty || about != nil || !offersShare ? nil : conversationShare) { items[.share] = share }
+        sharesShown = offersShare
         if let automaton, automaton.hasCanvas { items[.canvas] = automaton.toggleItem }
         let pending: [UIBarButtonItem] = offersPrivate && !newWorkPanelGone ? [privateItem] : []
         ConversationHeader.show(headerShown, title: header, items: HeaderBar.trailing(items), pending: pending, on: navigationItem, animated: animated)
         updateViewers(animated: animated)
     }
+
+    /// This conversation's row in the sidebar.
+    private var ownRow: Row? {
+        let agentId = media.agentId
+        return agentId.isEmpty ? nil : sidebarRows.first { ($0.kind == .space || $0.kind == .session) && $0.agentId == agentId }
+    }
+
+    /// None on a private document where the server shares no documents: it
+    /// has no link, and nobody to pick.
+    private var offersShare: Bool { ownRow.map { ShareActions.offersConversation($0, on: session.home) } ?? true }
+    /// As the header was last shown for.
+    private var sharesShown = true
 
     private var headerShown: Bool { newTask == nil || newWorkPanelGone }
 
@@ -1562,7 +1574,12 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         ShareActions.barItem(identifier: "chat-share", session: session, from: self) { [weak self] in
             guard let self, !media.agentId.isEmpty else { return nil }
             let agentId = media.agentId
-            let row = sidebarRows.first { ($0.kind == .space || $0.kind == .session) && $0.agentId == agentId }
+            let row = ownRow
+            // A private document whose page waits for this one to be done (`holdsBack`).
+            if let row, ShareActions.isPrivateDocument(row) {
+                ShareActions.documentItem(row, session: session, from: self)?.run()
+                return nil
+            }
             return ShareSubject(.reference(.init(kind: .agent, id: agentId)), as: row.flatMap { HappyShareLink.Role($0) }, title: title ?? "")
         }
     }()
@@ -1701,6 +1718,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         }
         if snapshot.allRows != sidebarRows {
             sidebarRows = snapshot.allRows
+            if sharesShown != offersShare { showHeader(animated: false) }
             proposals.spacesChanged()
             // The Chief of Staff's picture, once known or changed, is beside its bubbles.
             if bubbles, session.agentFace(media.agentId) != agentFace { replan() }
@@ -1984,7 +2002,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
             return !shownPlain
         }
         var opening: ServerDocumentPage.Opening?
-        let words = Mentions.markdown(card.text, links: mentionLinks)
+        let words = card.markdown
         if shownPlain || focusMessageId != nil || !words.isEmpty {
             opening = .init(messageId: focusMessageId, draft: words.isEmpty ? nil : Draft(text: words, updatedAt: lastDraftEdit, synced: false), typing: card.isTextFocused)
         }
@@ -3462,8 +3480,8 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         guard !acceptingSend, !awaitingOriginals else { return }
         typing?.stopped()
         let typed = card.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        // The mentions shown as "@Name" go as their links.
-        let text = Mentions.markdown(typed, links: mentionLinks)
+        // The chips go as their links.
+        let text = card.markdown.trimmingCharacters(in: .whitespacesAndNewlines)
         // Pictures still being read go as their thumbnails, and the message
         // waits for them (`PreviewAttachment`).
         let ready = pictures.images.filter { !$0.preparing }
@@ -3699,6 +3717,7 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
 
     // MARK: Mentions
 
+
     private func updateMentions() {
         mentions.update(units: card.textUnits, selection: card.selectedRange)
     }
@@ -3722,12 +3741,9 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
     }
 
     /// A person, place or channel picked for the `@` or `#` word at the
-    /// caret: it shows as "@Name" or "#name" and is saved and sent as its link.
+    /// caret: it shows as a chip and is saved and sent as its link.
     private func mentioned(_ person: ComposerSuggestion) {
-        let shown = Mentions.shown(person)
-        mentionLinks[shown.text] = shown.link
-        let result = Mentions.apply(person, to: card.text, selection: card.selectedRange)
-        card.setText(result.text, selection: NSRange(location: result.cursor, length: 0))
+        card.pick(person)
     }
 
     // MARK: Slash commands
@@ -3840,11 +3856,11 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
     /// what this phone kept) in the composer, the caret at its end; never
     /// over a word being composed.
     private func showDraft(_ markdown: String) {
-        let draft = Mentions.shown(markdown)
-        mentionLinks.merge(draft.links) { _, new in new }
+        let draft = Mentions.compose(markdown, links: card.mentionLinks, home: session.mentionHome)
+        card.mentionLinks = draft.links
         let text = draft.text
         if let editor, editor.presentingViewController != nil {
-            editor.show(text)
+            editor.show(text, mentionLinks: draft.links)
         }
         guard card.text != text, !card.hasMarkedText else { return }
         showingDraft = true
@@ -3865,11 +3881,11 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
         guard let prefill, !prefilled, !previewing else { return }
         prefilled = true
         // Asked of the draft as it is saved, links and all; shown with
-        // its links as "@Name", the caret after the ask as shown.
-        let applied = prefill.applied(to: Mentions.markdown(card.text, links: mentionLinks))
-        let shown = Mentions.shown(applied.text)
-        mentionLinks.merge(shown.links) { _, new in new }
-        let caret = prefill.appends ? (shown.text as NSString).length : (Mentions.shown(prefill.prefix).text as NSString).length
+        // its links as chips, the caret after the ask as shown.
+        let applied = prefill.applied(to: card.markdown)
+        let shown = Mentions.compose(applied.text, links: card.mentionLinks, home: session.mentionHome)
+        card.mentionLinks = shown.links
+        let caret = prefill.appends ? (shown.text as NSString).length : (Mentions.compose(prefill.prefix, links: shown.links, home: session.mentionHome).text as NSString).length
         showingDraft = !keepsPrefill
         card.setText(shown.text, selection: NSRange(location: caret, length: 0), animatesHeight: false)
         showingDraft = false
@@ -3884,10 +3900,8 @@ final class ChatViewController: UIViewController, ComposeHosting, KeyboardPushed
     /// into the composer as it stands, kept as the draft, the keyboard up.
     func append(_ prefill: ChatPrefill) {
         guard !previewing else { return }
-        let applied = prefill.applied(to: Mentions.markdown(card.text, links: mentionLinks))
-        let shown = Mentions.shown(applied.text)
-        mentionLinks.merge(shown.links) { _, new in new }
-        card.setText(shown.text, selection: NSRange(location: (shown.text as NSString).length, length: 0), animatesHeight: false)
+        let applied = prefill.applied(to: card.markdown)
+        card.setMarkdown(applied.text, animatesHeight: false)
         updatePrimary()
         card.focus()
     }
@@ -4126,7 +4140,7 @@ extension ChatViewController: AgentInputCardDelegate {
         let at = max((Date().timeIntervalSince1970 * 1000).rounded(), lastDraftEdit + 1)
         lastDraftEdit = at
         let conversation = conversation
-        let draft = Mentions.markdown(text, links: mentionLinks)
+        let draft = Mentions.markdown(text, links: card.mentionLinks)
         Task { await conversation.setDraft(draft, at: at) }
     }
 
@@ -4137,11 +4151,17 @@ extension ChatViewController: AgentInputCardDelegate {
         let editor = ComposerEditorViewController(
             text: card.text,
             selection: card.selectedRange,
+            mentionLinks: card.mentionLinks,
+            mentionHome: session.mentionHome,
             keyboardTop: keyboardTop < view.bounds.maxY ? view.convert(CGPoint(x: 0, y: keyboardTop), to: nil).y : nil
         )
-        editor.onChange = { [weak self] text in self?.draftEdited(text) }
-        editor.onClose = { [weak self] text, selection, focused in
+        editor.onChange = { [weak self, weak editor] text in
+            if let editor { self?.card.mentionLinks = editor.mentionLinks }
+            self?.draftEdited(text)
+        }
+        editor.onClose = { [weak self, weak editor] text, selection, focused in
             guard let self else { return }
+            if let editor { self.card.mentionLinks = editor.mentionLinks }
             self.showingDraft = true
             self.card.setText(text, selection: selection, animatesHeight: false)
             self.showingDraft = false
