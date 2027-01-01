@@ -171,6 +171,7 @@ final class ChatPlanView: UIView {
 
     /// VoiceOver's finger on a picture, a recording or a card finds it, not
     /// the message whose words stand around it.
+    @available(iOS 18.0, *)
     override func accessibilityHitTest(_ point: CGPoint, event: UIEvent?) -> Any? {
         for view in mediaViews.reversed() where view.superview != nil {
             let inside = convert(point, to: view)
