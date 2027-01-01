@@ -356,13 +356,10 @@ jobs:
 
           upload_url = release["upload_url"].replace("{?name,label}", "")
           release_url = release["html_url"]
-          tag = release["tag_name"]
           output = os.environ["GITHUB_OUTPUT"]
           with open(output, "a", encoding="utf-8") as result:
               result.write(f"release_id={release['id']}\n")
               result.write(f"upload_url={upload_url}\n")
-              result.write(f"release_url={release_url}\n")
-              result.write(f"tag={tag}\n")
           print(f"Created downloadable pre-release: {release_url}")
           PY
 
