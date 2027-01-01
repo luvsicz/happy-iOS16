@@ -68,7 +68,7 @@ final class ComposerEditorViewController: UIViewController, UITextViewDelegate {
         let location = min(max(0, initialSelection.location), length)
         textView.selectedRange = NSRange(location: location, length: min(initialSelection.length, length - location))
         textView.styleChips()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (editor: Self, _) in editor.textView.styleChips(anew: true) }
+        view.observeTraitCollectionChanges { [weak self] (_: UIView, _) in self?.textView.styleChips(anew: true) }
         view.addSubview(textView)
 
         collapseButton.tint = Palette.textSecondary
