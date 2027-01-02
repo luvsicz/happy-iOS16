@@ -47,7 +47,7 @@ private actor EndpointsCloud: AgentTransport {
         case ("GET", "/v0/plugins"):
             return answer(#"{"plugins":[{"id":"prometheus","name":"Prometheus","kind":"integration","description":"","version":"1","tools":[],"auth":{"required":true,"methods":[{"id":"url","label":"Public HTTPS address","type":"fields","fields":[{"key":"url","label":"Prometheus URL","required":true},{"key":"token","label":"Bearer token","secret":true}]},{"id":"endpoint","label":"Endpoint","type":"fields","fields":[{"key":"secret_id","label":"Endpoint","required":true,"kind":"endpoint"},{"key":"base_path","label":"Base path","required":false}]}]}}]}"#)
         case ("GET", "/v0/plugins/installations"): return answer(#"{"installations":[\#(installation)],"canManage":true}"#)
-        case ("GET", "/v0/plugins/installations/p1"): 
+        case ("GET", "/v0/plugins/installations/p1"):
             guard !currentFails else { return answer("{}", 500) }
             return answer(#"{"installation":\#(installation),"connections":[]\#(current.map { "," + $0 } ?? "")}"#)
         case ("GET", "/v0/plugins/endpoint-options?owner=team"): return answer(options.body, options.status)

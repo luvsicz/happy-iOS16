@@ -121,7 +121,7 @@ final class EndpointPickerViewController: SettingsPageViewController, UISearchRe
         search.searchBar.autocorrectionType = .no
         search.searchBar.searchTextField.accessibilityIdentifier = "endpoint-search"
         navigationItem.hidesSearchBarWhenScrolling = false
-        navigationItem.preferredSearchBarPlacement = .stacked
+        if #available(iOS 26.0, *) { navigationItem.preferredSearchBarPlacement = .stacked }
         definesPresentationContext = true
         watch = endpoints.watch { [weak self] in self?.changed() }
         changed()

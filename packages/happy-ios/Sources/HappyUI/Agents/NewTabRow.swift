@@ -123,7 +123,7 @@ private final class NewTabCountView: UIView {
         super.init(frame: frame)
         isOpaque = false
         contentMode = .redraw
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeTrait.self]) { (view: Self, _) in view.setNeedsDisplay() }
+        observeTraitCollectionChanges { (view: Self, _) in view.setNeedsDisplay() }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
