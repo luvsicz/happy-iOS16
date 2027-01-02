@@ -820,6 +820,9 @@ actor ClusterServer: AgentTransport {
         return #"{"state":"notInstalled","installationId":null}"#
     }
 
+    /// Prometheus is set up with an endpoint and a base path (`-endpointset`).
+    private static let endpointSet = ProcessInfo.processInfo.arguments.contains("-endpointset")
+
     /// Each installation's tool groups that are off (`default-tools`).
     private var groupsOff: [String: Set<String>] = [:]
 
@@ -862,6 +865,8 @@ actor ClusterServer: AgentTransport {
     private var pipelines = ClusterPipelines()
     private var streams: [AsyncThrowingStream<Data, Error>.Continuation] = []
     private var cursor = 1
+    /// The person's inbox entries not read yet (`-entries`).
+    private var inboxUnread = 1
     /// An existing tenant while the move to the settings rolls out
     /// (`-policyvault`): its Policy vault still flagged, beside the config
     /// routes and `policy.edit`.
@@ -941,6 +946,7 @@ actor ClusterServer: AgentTransport {
         self.production = production
         self.nameless = nameless
         if !installed { installations = [] }
+        if PluginStoreFixture.endpoints != nil { installations.append(.init(id: "p1", plugin: "prometheus", ordinal: 1, label: nil, status: Self.endpointSet ? "active" : "not_configured", authMethod: Self.endpointSet ? "endpoint" : nil)) }
         // The store's mockup: GitHub waiting for a sign-in, three ready.
         if store {
             installations = [
@@ -1138,7 +1144,14 @@ actor ClusterServer: AgentTransport {
             }
             return ok(String(decoding: (try? JSONEncoder().encode(JSONValue.object(["form": taken.form]))) ?? Data(), as: UTF8.self))
         }
-        if servesAutomata, let answer = await ClusterAutomata.answer(method, path, body: body) { return answer }
+        if servesAutomata, let answer = await ClusterAutomata.answer(method, path, body: body) {
+            // The count after a read, for every device of the person's.
+            if method == "POST", path == "/v0/inbox/read" {
+                inboxUnread = 0
+                publish([("inbox.updated", #"{"unread":0}"#)])
+            }
+            return answer
+        }
         if let widgets = await ClusterWidgets.answer(method, path) { return ok(widgets.json, status: widgets.status) }
         switch (method, path) {
         case ("GET", "/v0/bootstrap/desktop"):
@@ -1193,6 +1206,7 @@ actor ClusterServer: AgentTransport {
                     bootstrap = String(bootstrap.trimmingCharacters(in: .whitespacesAndNewlines).dropLast()) + #","health":{"ready":true,"capabilities":{"vaults":true,"vaultsApi":true,"vaultLinks":true}}}"#
                 }
                 bootstrap = bootstrap.replacingOccurrences(of: #""capabilities":{"#, with: #""capabilities":{\#(ClusterAutomata.entryCapabilities),"#)
+                bootstrap = bootstrap.replacingOccurrences(of: #""surfaces":["#, with: #""inboxUnread":\#(inboxUnread),"surfaces":["#)
             }
             // `-looks`: its forms are taken, an ordinary agent's too.
             if ClusterAutomataLooks.served {
@@ -1352,6 +1366,15 @@ actor ClusterServer: AgentTransport {
             guard sent?["token"]?.stringValue?.hasPrefix("HappyPushToken[") == true, sent?["platform"]?.stringValue == "ios" else { return refuse(400, "invalid", "Invalid push registration.") }
             mark("notifications")
             return ok(#"{"registration":{"id":"\#(path.dropFirst("/v0/cloud/push/registrations/".count))","version":"7c1d8a5e-2f43-4c1b-9d0e-1f2a3b4c5d6e","expiresAt":1900000000000}}"#)
+        case ("GET", "/v0/plugins/endpoint-options?owner=team") where PluginStoreFixture.endpoints != nil:
+            switch PluginStoreFixture.endpoints {
+            case "fail": return refuse(500, "internal", "Something went wrong.")
+            case "slow":
+                try await Task.sleep(for: .seconds(600))
+                throw URLError(.timedOut)
+            case "none": return refuse(404, "not_found", "Not here.")
+            default: return ok(PluginStoreFixture.endpointOptions)
+            }
         case ("GET", "/v0/plugins"): return ok(PluginStoreFixture.catalog { self.install($0) })
         case ("GET", "/v0/plugins/installations"):
             // Every member reads them; as deployed before, only managers.
@@ -1373,8 +1396,17 @@ actor ClusterServer: AgentTransport {
             case ("DELETE", nil):
                 installations.remove(at: index)
                 return ok(#"{"deleted":true,"secretsDeleted":1,"cleanedUpOutside":true}"#)
+            case ("GET", nil) where installations[index].plugin == "prometheus":
+                let set = Self.endpointSet ? #""endpoints":{"secret_id":"s-office"},"values":{"base_path":"/prometheus"}"# : #""endpoints":{},"values":{}"#
+                return ok(#"{"installation":\#(installations[index].json),"connections":[],\#(set)}"#)
             case ("POST", "configure"):
                 let values = sent?["values"]?.objectValue ?? [:]
+                if values["secret_id"]?.stringValue == "s-lab" {
+                    return refuse(502, "provider_unavailable", "The tunnel Lab is offline. Start happy-tunnel on its machine, then connect again.")
+                }
+                if values["secret_id"]?.stringValue == "s-cloud" {
+                    return ok(#"{"code":"invalid_fields","error":"Some fields were refused.","fields":{"secret_id":"A policy doesn’t let plugins use this endpoint."}}"#, status: 422)
+                }
                 if values["token"]?.stringValue?.hasPrefix("bad") == true {
                     return ok(#"{"code":"invalid_fields","error":"Some fields were refused.","fields":{"token":"GitHub didn’t accept this token. Check that it hasn’t expired."}}"#, status: 422)
                 }
@@ -1508,7 +1540,10 @@ private enum TaskRequestProbe {
 /// onboarding's gates as `-gates profile:required,avatar,…` (`ClusterServer.Gate`),
 /// ending on Meet your Chief of Staff (`-chiefstarted`: its prompt sent
 /// already; `-chieffail`: its first Start fails; `-chiefhang`: it never answers);
-/// a server that doesn't serve plugins (`-noplugins`); its pipelines
+/// a server that doesn't serve plugins (`-noplugins`); Prometheus, set up
+/// with an endpoint (`-endpoints <mode>`, `PluginStoreFixture`; `-open
+/// plugin:prometheus -setup p1:endpoint -endpoint open|<id>`, `-endpointset`
+/// with one set already); its pipelines
 /// (`-open pipelines`, `ClusterPipelines`; `-bottom` scrolls to its last run, `-select <row>` taps a row), moving on over the events
 /// stream (`-livepipelines`), or a server without them (`-nopipelines`);
 /// a run (`-open run:r1`, from its row in the list with `-viarow`; `-scroll <row>` to a row, `-abort` asks to
@@ -2435,6 +2470,15 @@ final class ClusterHarness {
         try? await Task.sleep(for: .seconds(1))
         let sheet = page.presentedViewController as? UINavigationController
         guard let form = (sheet ?? navigation).topViewController as? FieldsFormViewController else { return }
+        // `-endpoint open` opens an endpoint field's list; any other value picks that one in it.
+        if let endpoint = value("-endpoint") {
+            try? await Task.sleep(for: .seconds(1))
+            form.tapRow("field-secret_id")
+            guard endpoint != "open" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            (form.navigationController?.topViewController as? EndpointPickerViewController)?.tapRow("endpoint-\(endpoint)")
+            try? await Task.sleep(for: .seconds(1))
+        }
         if let text = value("-type"), let field = form.view.firstField() {
             field.text = text
             field.sendActions(for: .editingChanged)

@@ -4557,6 +4557,27 @@ extension TraditionalChineseText {
     public var native_plugins_groupsFailed: String { "無法變更代理可以做的事" }
     public var native_plugins_groupsNeedSetup: String { "請先連接，再選擇代理可以做的事。" }
     public var native_plugins_done: String { "完成" }
+    public var native_plugins_change: String { "變更" }
+    public var native_plugins_currentFailed: String { "無法載入目前的設定。" }
+    public var native_plugins_endpoints_choose: String { "選擇端點" }
+    public var native_plugins_endpoints_loading: String { "正在載入端點…" }
+    public var native_plugins_endpoints_loadFailed: String { "無法載入端點。" }
+    public var native_plugins_endpoints_search: String { "搜尋端點" }
+    public var native_plugins_endpoints_noResults: String { "沒有符合搜尋條件的端點。" }
+    public var native_plugins_endpoints_none: String { "還沒有端點" }
+    public var native_plugins_endpoints_about: String { "端點是外掛程式要連線的位址，例如你的 Prometheus 伺服器。所需的憑證會保存在伺服器上。" }
+    public var native_plugins_endpoints_add: String { "若要新增端點，請開啟 Happy Desktop：在「設定 › 通道」中新增路由，或在「設定 › 機密」中新增端點機密。新增後會自動顯示在這裡。" }
+    public func native_plugins_endpoints_tunnelOnline(tunnel: String) -> String {
+        "透過 \(tunnel) · 線上"
+    }
+    public func native_plugins_endpoints_tunnelOffline(tunnel: String) -> String {
+        "透過 \(tunnel) · 離線"
+    }
+    public var native_plugins_endpoints_direct: String { "直接連線" }
+    public var native_plugins_endpoints_personal: String { "僅屬於你，無法供團隊使用" }
+    public var native_plugins_endpoints_severalHosts: String { "涵蓋多個主機，無法選擇" }
+    public var native_plugins_endpoints_tunnelRemoved: String { "其通道已移除" }
+    public var native_plugins_endpoints_unusable: String { "無法在此使用" }
     public var native_plugins_words_let: String { "部分欄位遭到拒絕。" }
     public var native_plugins_words_AgentClientError: String { "此伺服器目前還不支援這類登入。" }
     public var native_plugins_status: String { "無法使用" }
@@ -6521,6 +6542,7 @@ extension TraditionalChineseText {
     public var native_newTab_automationsDetail: String { "依排程執行" }
     public var native_newTab_widgetsDetail: String { "一眼看到即時資訊" }
     public var native_newTab_artifactsDetail: String { "文件、頁面和檔案" }
+    public var native_newTab_inboxDetail: String { "提及、回應和釘選" }
     public var native_newTab_activityDetail: String { "你的代理在做什麼" }
     public var native_newTab_findChannel: String { "尋找頻道或輸入新名稱…" }
     public var native_newTab_newChannel: String { "新增頻道" }
@@ -6746,6 +6768,8 @@ extension TraditionalChineseText {
     public var native_happyCards_directMessage: String { "私訊" }
     public var native_happyCards_channel: String { "頻道" }
     public var native_happyCards_vault: String { "保險庫" }
+    public var native_happyCards_computer: String { "電腦" }
+    public var native_happyCards_repository: String { "儲存庫" }
     public var native_happyCards_surface: String { "Happy" }
     public func native_happyCards_members(count: Int) -> String {
         Plural.chinese(count, other: "\(TextNumber.format(count, "zh-Hant")) 位成員")

@@ -18,13 +18,14 @@ final class NewTabViewController: UIViewController, ComposeStep {
         case thread, channel, dm
         /// A task with content, of a kind the server makes.
         case content(ServerDocument.Kind)
-        case spaces, plugins, automations, widgets, artifacts, activity, handbook, memory, files, quests
+        case spaces, plugins, automations, widgets, artifacts, inbox, activity, handbook, memory, files, quests
 
         /// The page's rows: what to start, what to make, then the places;
-        /// Quests only where the server has them.
-        static func all(_ kinds: [ServerDocument.Kind], quests: Bool) -> [Option] {
+        /// Quests only where the server has them, and Inbox where no drawer
+        /// lists it.
+        static func all(_ kinds: [ServerDocument.Kind], inbox: Bool, quests: Bool) -> [Option] {
             [.thread, .channel, .dm] + kinds.map(Option.content)
-                + [.spaces, .plugins, .automations, .widgets, .artifacts, .activity, .handbook, .memory, .files] + (quests ? [.quests] : [])
+                + [.spaces, .plugins, .automations, .widgets, .artifacts] + (inbox ? [.inbox] : []) + [.activity, .handbook, .memory, .files] + (quests ? [.quests] : [])
         }
     }
 
@@ -39,6 +40,12 @@ final class NewTabViewController: UIViewController, ComposeStep {
     private var accessWatch: Watch?
     /// New work is on its way: a second tap opens nothing more.
     private var opening = false
+    /// Inbox is among the rows, above Activity. Settled before the page is
+    /// seen and kept while it is, as it would push the rows under it: a
+    /// server's late answer shows the next time, and a window made narrower
+    /// or wider settles it again.
+    private var offersInbox = false
+    private var inboxBeside: Bool?
 
     init(session: Session) {
         self.session = session
@@ -82,10 +89,18 @@ final class NewTabViewController: UIViewController, ComposeStep {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         opening = false
+        inboxBeside = isBeside
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        inboxBeside = nil
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        // A window made narrower has the drawer, and one made wider loses it.
+        showAvailable()
         scroll.frame = view.bounds
         // In the screen's middle beside an open Duo's side bar too, as the
         // conversation a row opens is.
@@ -102,7 +117,12 @@ final class NewTabViewController: UIViewController, ComposeStep {
 
     /// The rows there are; one already here stays as it is.
     private func showRows() {
-        let next = Option.all(session.home.documents?.kinds ?? [], quests: session.home.questsOn)
+        let beside = isBeside
+        if inboxBeside != beside {
+            offersInbox = beside && session.home.allRows.contains { $0.targetKind == "inbox" }
+            if inboxBeside != nil { inboxBeside = beside }
+        }
+        let next = Option.all(session.home.documents?.kinds ?? [], inbox: offersInbox, quests: session.home.questsOn)
         guard next != options else { return }
         let old = Dictionary(uniqueKeysWithValues: zip(options, rows))
         for (option, row) in old where !next.contains(option) { row.removeFromSuperview() }
@@ -136,6 +156,7 @@ final class NewTabViewController: UIViewController, ComposeStep {
             case .automations: kinds.contains("automations")
             case .widgets: kinds.contains(WidgetRows.placeKind)
             case .artifacts: kinds.contains("artifacts")
+            case .inbox: true
             case .activity: kinds.contains("feed")
             case .handbook: kinds.contains("handbook")
             case .memory: kinds.contains("memory")
@@ -143,6 +164,22 @@ final class NewTabViewController: UIViewController, ComposeStep {
             case .quests: kinds.contains(Quest.pageKind)
             }
             if row.isEnabled != has { row.isEnabled = has }
+        }
+        showUnread()
+    }
+
+    /// There is no drawer: beside an iPad's sidebar, which by default lists
+    /// no places.
+    private var isBeside: Bool { ShellViewController.over(self)?.isExpanded == true }
+
+    /// Inbox's and Activity's counts, as the drawer's rows have them, where
+    /// there is no drawer.
+    private func showUnread() {
+        let beside = isBeside
+        for (option, kind) in [(Option.inbox, "inbox"), (.activity, "feed")] {
+            guard let index = options.firstIndex(of: option) else { continue }
+            rows[index].holdsCount = beside
+            rows[index].count = beside ? session.home.allRows.first { $0.targetKind == kind }?.count : nil
         }
     }
 
@@ -160,6 +197,7 @@ final class NewTabViewController: UIViewController, ComposeStep {
         case .automations: go(to: AutomationsViewController(session: session))
         case .widgets: go(to: WidgetsViewController(session: session))
         case .artifacts: go(to: ArtifactsViewController(session: session))
+        case .inbox: go(to: InboxViewController(session: session))
         case .activity: go(to: FeedViewController(session: session))
         case .handbook: go(to: HandbookViewController(session: session))
         case .memory: go(to: MemoryViewController(session: session))
@@ -200,7 +238,7 @@ final class NewTabViewController: UIViewController, ComposeStep {
 
 extension NewTabViewController {
     /// Every row's animated emoji, read ahead at launch (`AnimatedSceneView.preloadNewWork`).
-    nonisolated static var scenes: [StateScene] { Option.all(ServerDocument.Kind.allCases.filter(\.isMade), quests: true).map(\.scene) }
+    nonisolated static var scenes: [StateScene] { Option.all(ServerDocument.Kind.allCases.filter(\.isMade), inbox: true, quests: true).map(\.scene) }
 }
 
 extension NewTabViewController.Option {
@@ -224,6 +262,8 @@ extension NewTabViewController.Option {
         case .automations: .owl
         case .widgets: .tickets
         case .artifacts: .cloudVariation
+        // Document's 📝, until Inbox has a 📬 of its own: this line and its file.
+        case .inbox: .memo
         case .activity: .llama
         case .handbook: .wand
         case .memory: .alienMonster
@@ -243,6 +283,7 @@ extension NewTabViewController.Option {
         case .automations: Strings.NewTab.automations
         case .widgets: Strings.NewTab.widgets
         case .artifacts: Strings.NewTab.artifacts
+        case .inbox: Strings.NewTab.inbox
         case .activity: Strings.NewTab.activity
         case .handbook: Strings.Handbook.title
         case .memory: Strings.Memory.title
@@ -262,6 +303,7 @@ extension NewTabViewController.Option {
         case .automations: Strings.NewTab.automationsDetail
         case .widgets: Strings.NewTab.widgetsDetail
         case .artifacts: Strings.NewTab.artifactsDetail
+        case .inbox: Strings.NewTab.inboxDetail
         case .activity: Strings.NewTab.activityDetail
         case .handbook: Strings.NewTab.handbookDetail
         case .memory: Strings.NewTab.memoryDetail
